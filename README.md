@@ -1,6 +1,6 @@
-# SAS Web — Foundation V1
+# SAS Web — Editorial Foundation V1.2
 
-الواجهة الأمامية المستقلة لمنصة ساس للإعلام والدراسات. WordPress على sas-media.net هو المصدر الوحيد للمحتوى. هذه مرحلة تأسيس واختبار تكامل وليست التصميم النهائي أو إطلاقًا عامًا.
+الواجهة الأمامية المستقلة لمنصة ساس للإعلام والدراسات. WordPress على sas-media.net هو المصدر الوحيد للمحتوى. هذه نسخة تطوير تحريرية مع نظام التصميم والهوية المعتمدين مبدئيًا، وليست إطلاقًا عامًا.
 
 ## تشغيل محلي (PowerShell)
 
@@ -9,7 +9,7 @@
 ```powershell
 git clone https://github.com/dinobahkam-wq/Sas_web.git
 cd Sas_web
-git switch feat/sas-web-foundation-v1
+git switch feat/sas-web-editorial-design-v1
 npm ci
 Copy-Item .env.example .env.local
 npm run dev
@@ -26,7 +26,18 @@ npm run dev
 ## التوثيق
 - [استكشاف WordPress V1](docs/SAS-Web-Discovery-V1.md)
 - [الهندسة والقرارات الفنية](docs/ARCHITECTURE.md)
+- [نظام التصميم والهوية الطباعية](docs/DESIGN_SYSTEM.md)
 - [قواعد العمل](AGENTS.md)
 
 ## الحدود
-واجهة عربية RTL تجريبية بألوان وخطوط مؤقتة؛ لا تتضمن الشعار الرسمي أو النظام البصري المعتمد بعد. الصفحات تُقدَّم من الخادم، وليست SPA معتمدة على جلب المحتوى في المتصفح. الفهرسة معطلة افتراضيًا. لا مفاتيح دخول، ولا قاعدة بيانات محتوى موازية، ولا تغييرات على VPS أو WordPress.
+واجهة عربية RTL بالشعار الرسمي ونظام التصميم المعتمد. الخطوط الخاصة في .local-fonts مستبعدة من GitHub والنشر العام، وتُعرض محليًا فقط أثناء التطوير. يستخدم الإنتاج Noto Sans Arabic بترخيص OFL حتى اعتماد حقوق خطوط الهوية على الويب. الصفحات تُقدَّم من الخادم، وليست SPA معتمدة على جلب المحتوى في المتصفح. الفهرسة معطلة افتراضيًا. لا مفاتيح دخول، ولا قاعدة بيانات محتوى موازية، ولا تغييرات على VPS أو WordPress.
+
+## مزامنة التحديثات (PowerShell)
+
+```powershell
+git pull --ff-only
+npm run check
+npm run dev
+```
+
+لا تُعد تثبيت الاعتماديات إلا إذا تغير package-lock.json أو واجهت مشكلة تثبيت. أوقف الخادم السابق قبل المزامنة.

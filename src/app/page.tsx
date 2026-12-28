@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { wordpress } from '@/lib/wordpress/server';
 import type { Article } from '@/lib/wordpress/normalize';
 import { formatDate } from '@/lib/format';
-import { editorialProducts } from '@/lib/editorial-products';
+import { editorialProducts, summaryForCard } from '@/lib/editorial-products';
 import { ArticleCard, primaryCategoryLabel } from '@/components/article-card';
 import { SectionHeader } from '@/components/section-header';
 
@@ -53,14 +53,14 @@ export default async function Home() {
   // 6. News & Updates (secondary organized band)
   const news = takeUnique(newsPage.items, seen, 8);
 
-  const leadCategory = leadStudy ? primaryCategoryLabel(leadStudy) : null;
+  const leadCategory = leadStudy ? primaryCategoryLabel(leadStudy, studiesSpec.categoryIds) : null;
   const leadDate = leadStudy ? formatDate(leadStudy.publishedAt) : '';
 
   return (
     <>
       {/* 1. Top Knowledge Unit: Lead Study + Political Analyses & Economic Readings */}
       {(leadStudy || readings.length > 0) && (
-        <section className="editorial-top-grid" aria-labelledby="lead-knowledge-heading">
+        <section className={`editorial-top-grid${leadStudy && readings.length > 0 ? '' : ' single-column'}`} aria-labelledby={leadStudy ? "lead-knowledge-heading" : "readings-heading"}>
           {leadStudy && (
             <div className="lead-knowledge-col">
               <SectionHeader
@@ -72,7 +72,24 @@ export default async function Home() {
                 accent="gold"
                 as="h1"
               />
-              <article className="lead-study-panel">
+              <article className={`lead-study-panel${leadStudy.image ? '' : ' no-cover'}`}>
+                <div className="lead-study-body">
+                  <div className="lead-meta-bar">
+                    <span className="kicker-badge">{leadCategory || studiesSpec.title}</span>
+                    {leadDate && (
+                      <time className="lead-date" dateTime={leadStudy.publishedAt || undefined}>
+                        {leadDate}
+                      </time>
+                    )}
+                  </div>
+                  <h2 className="lead-study-title">
+                    <Link href={leadStudy.path}>{leadStudy.title}</Link>
+                  </h2>
+                  {leadStudy.excerpt && <p className="lead-study-excerpt">{summaryForCard(leadStudy.excerpt, 220)}</p>}
+                  <Link className="lead-study-action" href={leadStudy.path}>
+                    قراءة المادة كاملة ←
+                  </Link>
+                </div>
                 {leadStudy.image && (
                   <Link
                     className="lead-study-cover"
@@ -90,23 +107,6 @@ export default async function Home() {
                     />
                   </Link>
                 )}
-                <div className="lead-study-body">
-                  <div className="lead-meta-bar">
-                    <span className="kicker-badge">{leadCategory || studiesSpec.title}</span>
-                    {leadDate && (
-                      <time className="lead-date" dateTime={leadStudy.publishedAt || undefined}>
-                        {leadDate}
-                      </time>
-                    )}
-                  </div>
-                  <h2 className="lead-study-title">
-                    <Link href={leadStudy.path}>{leadStudy.title}</Link>
-                  </h2>
-                  {leadStudy.excerpt && <p className="lead-study-excerpt">{leadStudy.excerpt}</p>}
-                  <Link className="lead-study-action" href={leadStudy.path}>
-                    قراءة الدراسة كاملة ←
-                  </Link>
-                </div>
               </article>
             </div>
           )}
@@ -118,11 +118,12 @@ export default async function Home() {
                 title="التحليلات والقراءات الاقتصادية"
                 subtitle="مختارات من التحليلات السياسية والقراءات الاقتصادية"
                 moreHref="/political-analysis"
-                moreLabel="كل التحليلات"
+                moreLabel="التحليلات السياسية"
+                as={leadStudy ? "h2" : "h1"}
               />
               <div className="rail-stack">
                 {readings.map((article) => (
-                  <ArticleCard key={article.id} article={article} variant="row" showExcerpt={false} />
+                  <ArticleCard key={article.id} article={article} variant="row" showExcerpt={false} preferredCategoryIds={[14, 16]} />
                 ))}
               </div>
             </aside>
@@ -142,7 +143,7 @@ export default async function Home() {
           />
           <div className="reports-grid">
             {moreStudies.map((article) => (
-              <ArticleCard key={article.id} article={article} variant="normal" />
+              <ArticleCard key={article.id} article={article} variant="normal" preferredCategoryIds={studiesSpec.categoryIds} />
             ))}
           </div>
         </section>
@@ -162,7 +163,7 @@ export default async function Home() {
               />
               <div className="opinions-grid">
                 {opinions.map((article) => (
-                  <ArticleCard key={article.id} article={article} variant="text" />
+                  <ArticleCard key={article.id} article={article} variant="text" preferredCategoryIds={opinionsSpec.categoryIds} />
                 ))}
               </div>
             </div>
@@ -179,7 +180,7 @@ export default async function Home() {
               />
               <div className="rail-stack">
                 {press.map((article) => (
-                  <ArticleCard key={article.id} article={article} variant="row" showExcerpt={false} />
+                  <ArticleCard key={article.id} article={article} variant="row" showExcerpt={false} preferredCategoryIds={pressSpec.categoryIds} />
                 ))}
               </div>
             </div>
@@ -199,7 +200,7 @@ export default async function Home() {
           />
           <div className="news-grid">
             {news.map((article) => (
-              <ArticleCard key={article.id} article={article} variant="news" showExcerpt={false} />
+              <ArticleCard key={article.id} article={article} variant="news" showExcerpt={false} preferredCategoryIds={newsSpec.categoryIds} />
             ))}
           </div>
         </section>

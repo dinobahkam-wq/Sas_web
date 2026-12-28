@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { Article } from '@/lib/wordpress/normalize';
 import { formatDate } from '@/lib/format';
+import { categoryLabelFor, summaryForCard } from '@/lib/editorial-products';
 
 export const isStudy = (article: Article) =>
   article.categoryIds.some((id) => [10, 15].includes(id));
@@ -8,32 +9,8 @@ export const isStudy = (article: Article) =>
 export const isResearch = (article: Article) =>
   article.categoryIds.some((id) => [10, 14, 15, 16].includes(id));
 
-const CATEGORY_LABELS: Record<number, string> = {
-  10: 'تقارير ودراسات',
-  14: 'تحليلات سياسية',
-  15: 'دراسات اجتماعية',
-  16: 'قراءات اقتصادية',
-  11: 'مقالات وآراء',
-  9: 'الصحافة الدولية',
-  4: 'أخبار حضرموت',
-  5: 'أخبار محلية',
-  6: 'أخبار عربية ودولية',
-  8: 'المجتمع المدني',
-  19: 'الاقتصاد',
-  20: 'مال وأعمال',
-  7: 'رياضة محلية',
-  13: 'رياضة عربية ودولية',
-  17: 'الطب والصحة',
-  18: 'ثقافة وفن',
-  21: 'الطقس',
-  3: 'بودكاست',
-};
-
-export function primaryCategoryLabel(article: Article): string | null {
-  for (const id of article.categoryIds) {
-    if (CATEGORY_LABELS[id]) return CATEGORY_LABELS[id];
-  }
-  return null;
+export function primaryCategoryLabel(article: Article, preferredCategoryIds: readonly number[] = []): string | null {
+  return categoryLabelFor(article.categoryIds, preferredCategoryIds);
 }
 
 type CardVariant = 'normal' | 'lead' | 'compact' | 'row' | 'text' | 'news';
@@ -42,15 +19,17 @@ export function ArticleCard({
   article,
   variant = 'normal',
   showExcerpt = true,
+  preferredCategoryIds = [],
 }: {
   article: Article;
   variant?: CardVariant;
   showExcerpt?: boolean;
+  preferredCategoryIds?: readonly number[];
 }) {
   const image = article.image;
   const isRow = variant === 'row' || variant === 'compact';
   const isTextOnly = variant === 'text';
-  const category = primaryCategoryLabel(article);
+  const category = primaryCategoryLabel(article, preferredCategoryIds);
   const dateText = formatDate(article.publishedAt);
 
   // Preserve full aspect ratio without cropping for study covers or portrait images.
@@ -91,7 +70,7 @@ export function ArticleCard({
       </h3>
       {showExcerpt && !isRow && variant !== 'news' && article.excerpt && (
         <p className="card-excerpt">
-          {article.excerpt.length > 155 ? article.excerpt.slice(0, 152) + '…' : article.excerpt}
+          {summaryForCard(article.excerpt, 155)}
         </p>
       )}
     </div>

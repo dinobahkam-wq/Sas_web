@@ -115,3 +115,29 @@ export const editorialProducts: Record<EditorialProductKey, EditorialProductSpec
     preserveCoverAspect: true,
   },
 };
+
+// Display a category actually assigned to the article, prioritising the section context.
+const CATEGORY_LABELS: Record<number, string> = {
+  1: 'غير مصنف', 3: 'بودكاست', 4: 'أخبار حضرموت', 5: 'أخبار محلية',
+  6: 'أخبار عربية ودولية', 7: 'رياضة محلية', 8: 'المجتمع المدني',
+  9: 'الصحافة الدولية', 10: 'تقارير ودراسات', 11: 'مقالات وآراء',
+  12: 'المقابلات والحوارات', 13: 'رياضة عربية ودولية', 14: 'تحليلات سياسية',
+  15: 'دراسات اجتماعية', 16: 'قراءات اقتصادية', 17: 'الطب والصحة',
+  18: 'ثقافة وفن', 19: 'الاقتصاد', 20: 'مال وأعمال', 21: 'الطقس',
+  22: 'مكتبة الفيديو', 23: 'مكتبة الصور', 24: 'جلسات حوارية', 25: 'إنفوجرافيك',
+};
+
+export function categoryLabelFor(categoryIds: readonly number[], preferredIds: readonly number[] = []): string | null {
+  const preferred = preferredIds.find(id => categoryIds.includes(id) && CATEGORY_LABELS[id]);
+  const id = preferred ?? categoryIds.find(id => CATEGORY_LABELS[id]);
+  return id === undefined ? null : CATEGORY_LABELS[id];
+}
+
+// Summarise existing plain-text excerpts without manufacturing text or cutting a word.
+export function summaryForCard(excerpt: string, limit: number): string {
+  const text = excerpt.replace(/\s+/g, ' ').trim();
+  if (text.length <= limit) return text;
+  const shortened = text.slice(0, limit - 1);
+  const boundary = shortened.lastIndexOf(' ');
+  return (boundary > 0 ? shortened.slice(0, boundary) : shortened).trimEnd() + '…';
+}

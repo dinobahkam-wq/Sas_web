@@ -24,6 +24,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ar" dir="rtl" className={notoSansArabic.variable}>
+      {process.env.NODE_ENV === 'development' && !isIndexable() && (
+        <head><link rel="stylesheet" href="/api/preview-fonts/styles.css" /></head>
+      )}
       <body>
         <a className="skip" href="#main">
           انتقل إلى المحتوى

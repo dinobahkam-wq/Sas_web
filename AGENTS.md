@@ -6,9 +6,9 @@
 - Preserve /post/{id} and test legacy category paths. Keep WordPress API, media, and admin routes reachable during future migration.
 - Default to server-rendered HTML. Do not convert the site to a client-only SPA. Cache sanely, validate responses, sanitize HTML on the server, preserve source dates and publisher attribution.
 - Read docs/ARCHITECTURE.md and docs/SAS-Web-Discovery-V1.md before architectural changes.
-- Design Arabic-first RTL, mobile-friendly, accessible. Use actual site content, no fabricated articles or product categories. Treat prototype branding as temporary.
+- Design Arabic-first RTL, mobile-friendly, accessible. Use actual site content, no fabricated articles or product categories. Follow docs/DESIGN_SYSTEM.md and preserve official brand assets. Use Tajarib Taweel for large/section headings, Thmanyah Sans Bold for small card titles, and Thmanyah Sans for reading text when rights and local files permit. Bundle only licensed Noto Sans Arabic until public-use rights are verified. Never publish private font assets or expose the development server publicly.
 - Run npm run check before proposing a merge; use npm run test:live when API access is available. Do not hide connectivity or build failures.
-- Work on a development branch; review before merging. No unapproved deployment.
+- Work on the agreed editorial development branch in small tested upgrades. Provide a fast-forward Git command for local review; wait for the owner's visual acceptance before the next upgrade. No unapproved merge or deployment.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

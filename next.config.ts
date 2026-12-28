@@ -1,15 +1,32 @@
 import type { NextConfig } from 'next';
-const config: NextConfig = {
-  output: 'standalone',
-  poweredByHeader: false,
-  async headers() {
-    return [
-      { source: '/:path*', headers: [
-        {key: 'X-Content-Type-Options', value: 'nosniff'},
-        {key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin'},
-        ...(process.env.SITE_INDEXABLE === 'true' ? [] : [{key: 'X-Robots-Tag', value: 'noindex, nofollow'}])
-      ]}
-    ];
+import { PHASE_PRODUCTION_BUILD } from 'next/constants';
+import { existsSync, readdirSync } from 'node:fs';
+import path from 'node:path';
+
+const config = (phase: string): NextConfig => {
+  // Next copies public/ independently of Git. Fail closed if private fonts are left there.
+  const publicFonts = path.join(process.cwd(), 'public', 'fonts');
+  if (phase === PHASE_PRODUCTION_BUILD && existsSync(publicFonts) && readdirSync(publicFonts).length > 0) {
+    throw new Error('SAS: move private font files from public/fonts to .local-fonts before building. Only the bundled OFL fallback is approved for production.');
   }
+
+  return {
+    output: 'standalone',
+    poweredByHeader: false,
+    outputFileTracingExcludes: {
+      '/*': ['./.local-fonts/**/*', './public/fonts/**/*'],
+      'next-server': ['./.local-fonts/**/*', './public/fonts/**/*'],
+    },
+    async headers() {
+      return [
+        { source: '/:path*', headers: [
+          {key: 'X-Content-Type-Options', value: 'nosniff'},
+          {key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin'},
+          ...(process.env.SITE_INDEXABLE === 'true' ? [] : [{key: 'X-Robots-Tag', value: 'noindex, nofollow'}])
+        ] }
+      ];
+    }
+  };
 };
+
 export default config;

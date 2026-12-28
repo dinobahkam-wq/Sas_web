@@ -1,71 +1,6 @@
 @import "tailwindcss";
 
-/* Local preview fonts — served only in non-production local dev via /api/preview-fonts */
-@font-face {
-  font-family: "TajaribTaweel";
-  src: url("/api/preview-fonts/arfonts-tajarib-taweel_all/tajarib-taweel-regular.otf") format("opentype");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "TajaribTaweel";
-  src: url("/api/preview-fonts/arfonts-tajarib-taweel_all/tajarib-taweel-medium.otf") format("opentype");
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "TajaribTaweel";
-  src: url("/api/preview-fonts/arfonts-tajarib-taweel_all/tajarib-taweel-bold.otf") format("opentype");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "TajaribTaweel";
-  src: url("/api/preview-fonts/arfonts-tajarib-taweel_all/tajarib-taweel-black.otf") format("opentype");
-  font-weight: 900;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "ThmanyahSans";
-  src: url("/api/preview-fonts/arfonts-thmanyah-sans_all/thmanyah-sans-light.otf") format("opentype");
-  font-weight: 300;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "ThmanyahSans";
-  src: url("/api/preview-fonts/arfonts-thmanyah-sans_all/thmanyah-sans-regular.otf") format("opentype");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "ThmanyahSans";
-  src: url("/api/preview-fonts/arfonts-thmanyah-sans_all/thmanyah-sans-medium.otf") format("opentype");
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "ThmanyahSans";
-  src: url("/api/preview-fonts/arfonts-thmanyah-sans_all/thmanyah-sans-bold.otf") format("opentype");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "ThmanyahSans";
-  src: url("/api/preview-fonts/arfonts-thmanyah-sans_all/thmanyah-sans-black.otf") format("opentype");
-  font-weight: 900;
-  font-style: normal;
-  font-display: swap;
-}
-
+/* Brand font faces are loaded from a local-only development stylesheet. */
 :root {
   --sas-teal: #037B7C;
   --sas-teal-dark: #075E61;
@@ -78,8 +13,8 @@
   --sas-gold: #C7A45E;
   --sas-line: rgba(23, 36, 32, 0.12);
   --sas-line-soft: rgba(23, 36, 32, 0.07);
-  --sas-font-sans: "ThmanyahSans", var(--font-sas-sans), "Noto Sans Arabic", "Tahoma", "Arial", sans-serif;
-  --sas-font-display: "TajaribTaweel", var(--font-sas-sans), "Noto Sans Arabic", "Tahoma", "Arial", sans-serif;
+  --sas-font-sans: var(--sas-preview-sans, var(--font-sas-sans)), var(--font-sas-sans), "Noto Sans Arabic", "Tahoma", "Arial", sans-serif;
+  --sas-font-display: var(--sas-preview-display, var(--font-sas-sans)), var(--font-sas-sans), "Noto Sans Arabic", "Tahoma", "Arial", sans-serif;
 }
 
 * {
@@ -407,12 +342,28 @@ input:focus-visible {
 
 .lead-study-panel {
   display: grid;
-  grid-template-columns: minmax(240px, 310px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 310px) minmax(0, 1fr);
+  grid-template-areas: "cover body";
   gap: 30px;
   align-items: start;
 }
 
+.lead-study-panel.no-cover {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "body";
+}
+
+.editorial-top-grid.single-column {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.editorial-top-grid.single-column .analysis-rail {
+  border: 0;
+  padding: 0;
+}
+
 .lead-study-cover {
+  grid-area: cover;
   display: block;
   background: var(--sas-surface);
   border: 1px solid var(--sas-line);
@@ -429,6 +380,8 @@ input:focus-visible {
 }
 
 .lead-study-body {
+  grid-area: body;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -1000,12 +953,9 @@ input:focus-visible {
   }
 
   .lead-study-panel {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "body" "cover";
     gap: 20px;
-  }
-
-  .lead-study-body {
-    order: -1;
   }
 
   .lead-study-cover {
@@ -1059,4 +1009,10 @@ input:focus-visible {
   .lead-study-cover img {
     max-height: 320px;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .editorial-card a:hover .card-image { transform: none; }
+  .card-image { transition: none; }
 }
