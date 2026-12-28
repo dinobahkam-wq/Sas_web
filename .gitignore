@@ -9,3 +9,5 @@ next-env.d.ts
 coverage/
 *.log
 .DS_Store
+public/fonts/
+.local-fonts/

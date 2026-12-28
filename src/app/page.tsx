@@ -1,20 +1,209 @@
 import Link from 'next/link';
 import { wordpress } from '@/lib/wordpress/server';
-import { ArticleCard } from '@/components/article-card';
-export const revalidate=300;
-export default async function Home(){
-  const [research,latest]=await Promise.all([
-    wordpress.listPosts({categoryIds:[10,14,15,16],perPage:4}),
-    wordpress.listPosts({perPage:12})
+import type { Article } from '@/lib/wordpress/normalize';
+import { formatDate } from '@/lib/format';
+import { editorialProducts } from '@/lib/editorial-products';
+import { ArticleCard, primaryCategoryLabel } from '@/components/article-card';
+import { SectionHeader } from '@/components/section-header';
+
+export const revalidate = 300;
+
+function takeUnique(items: Article[], seen: Set<number>, limit: number): Article[] {
+  const picked: Article[] = [];
+  for (const item of items) {
+    if (seen.has(item.id)) continue;
+    seen.add(item.id);
+    picked.push(item);
+    if (picked.length >= limit) break;
+  }
+  return picked;
+}
+
+export default async function Home() {
+  const studiesSpec = editorialProducts['study-report'];
+  const opinionsSpec = editorialProducts.opinion;
+  const pressSpec = editorialProducts['international-press'];
+  const newsSpec = editorialProducts.news;
+
+  const [studiesPage, readingsPage, opinionsPage, pressPage, newsPage] = await Promise.all([
+    wordpress.listPosts({ categoryIds: studiesSpec.categoryIds, perPage: 6 }),
+    wordpress.listPosts({ categoryIds: [14, 16], perPage: 6 }),
+    wordpress.listPosts({ categoryIds: opinionsSpec.categoryIds, perPage: 6 }),
+    wordpress.listPosts({ categoryIds: pressSpec.categoryIds, perPage: 6 }),
+    wordpress.listPosts({ categoryIds: newsSpec.categoryIds, perPage: 12 }),
   ]);
-  const ids=new Set(research.items.map(p=>p.id));
-  const recent=latest.items.filter(p=>!ids.has(p.id)).slice(0,9);
-  return <>
-    <section className="section-block" aria-labelledby="research-title">
-      <div className="section-heading"><h1 id="research-title">الدراسات والتحليلات</h1><Link href="/reports">الدراسات والتقارير</Link></div>
-      {research.items.length?<div className="hero-grid"><ArticleCard article={research.items[0]} variant="lead"/><div className="hero-stack">{research.items.slice(1).map(a=><ArticleCard key={a.id} article={a} variant="compact"/>)}</div></div>:<p className="notice">لا توجد دراسات أو تحليلات منشورة.</p>}
-    </section>
-    <section className="section-block" aria-labelledby="latest-title"><div className="section-heading"><h2 id="latest-title">أحدث المواد</h2><Link href="/archive">جميع المواد</Link></div>
-    {recent.length?<div className="card-grid">{recent.map(a=><ArticleCard key={a.id} article={a}/>)}</div>:<p className="notice">لا توجد مواد إضافية.</p>}</section>
-  </>;
+
+  const seen = new Set<number>();
+
+  // 1. Lead study/report in the top editorial panel
+  const leadStudy = takeUnique(studiesPage.items, seen, 1)[0] ?? null;
+
+  // 2. Political Analyses & Economic Readings rail (labeled accurately by category)
+  const readings = takeUnique(readingsPage.items, seen, 4);
+
+  // 3. Remaining Studies & Reports
+  const moreStudies = takeUnique(studiesPage.items, seen, 3);
+
+  // 4. Articles & Opinions
+  const opinions = takeUnique(opinionsPage.items, seen, 4);
+
+  // 5. International Press
+  const press = takeUnique(pressPage.items, seen, 4);
+
+  // 6. News & Updates (secondary organized band)
+  const news = takeUnique(newsPage.items, seen, 8);
+
+  const leadCategory = leadStudy ? primaryCategoryLabel(leadStudy) : null;
+  const leadDate = leadStudy ? formatDate(leadStudy.publishedAt) : '';
+
+  return (
+    <>
+      {/* 1. Top Knowledge Unit: Lead Study + Political Analyses & Economic Readings */}
+      {(leadStudy || readings.length > 0) && (
+        <section className="editorial-top-grid" aria-labelledby="lead-knowledge-heading">
+          {leadStudy && (
+            <div className="lead-knowledge-col">
+              <SectionHeader
+                id="lead-knowledge-heading"
+                title="الدراسة الرئيسية"
+                subtitle="من الخبر إلى المعرفة — دراسات وأوراق تقدير موقف"
+                moreHref="/reports"
+                moreLabel="جميع الدراسات"
+                accent="gold"
+                as="h1"
+              />
+              <article className="lead-study-panel">
+                {leadStudy.image && (
+                  <Link
+                    className="lead-study-cover"
+                    href={leadStudy.path}
+                    tabIndex={-1}
+                    aria-hidden="true"
+                  >
+                    <img
+                      src={leadStudy.image.url}
+                      alt={leadStudy.image.alt}
+                      width={leadStudy.image.width || undefined}
+                      height={leadStudy.image.height || undefined}
+                      loading="eager"
+                      decoding="async"
+                    />
+                  </Link>
+                )}
+                <div className="lead-study-body">
+                  <div className="lead-meta-bar">
+                    <span className="kicker-badge">{leadCategory || studiesSpec.title}</span>
+                    {leadDate && (
+                      <time className="lead-date" dateTime={leadStudy.publishedAt || undefined}>
+                        {leadDate}
+                      </time>
+                    )}
+                  </div>
+                  <h2 className="lead-study-title">
+                    <Link href={leadStudy.path}>{leadStudy.title}</Link>
+                  </h2>
+                  {leadStudy.excerpt && <p className="lead-study-excerpt">{leadStudy.excerpt}</p>}
+                  <Link className="lead-study-action" href={leadStudy.path}>
+                    قراءة الدراسة كاملة ←
+                  </Link>
+                </div>
+              </article>
+            </div>
+          )}
+
+          {readings.length > 0 && (
+            <aside className="analysis-rail" aria-labelledby="readings-heading">
+              <SectionHeader
+                id="readings-heading"
+                title="التحليلات والقراءات الاقتصادية"
+                subtitle="مختارات من التحليلات السياسية والقراءات الاقتصادية"
+                moreHref="/political-analysis"
+                moreLabel="كل التحليلات"
+              />
+              <div className="rail-stack">
+                {readings.map((article) => (
+                  <ArticleCard key={article.id} article={article} variant="row" showExcerpt={false} />
+                ))}
+              </div>
+            </aside>
+          )}
+        </section>
+      )}
+
+      {/* 2. Studies & Reports Band */}
+      {moreStudies.length > 0 && (
+        <section className="section-block section-divided" aria-labelledby="studies-heading">
+          <SectionHeader
+            id="studies-heading"
+            title={studiesSpec.title}
+            subtitle={studiesSpec.description}
+            moreHref={studiesSpec.href}
+            moreLabel="أرشيف الدراسات"
+          />
+          <div className="reports-grid">
+            {moreStudies.map((article) => (
+              <ArticleCard key={article.id} article={article} variant="normal" />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* 3. Articles & Opinions + International Press */}
+      {(opinions.length > 0 || press.length > 0) && (
+        <section className="section-block opinions-press-grid" aria-label="الرأي والصحافة الدولية">
+          {opinions.length > 0 && (
+            <div>
+              <SectionHeader
+                id="opinions-heading"
+                title={opinionsSpec.title}
+                subtitle={opinionsSpec.description}
+                moreHref={opinionsSpec.href}
+                moreLabel="كل المقالات"
+              />
+              <div className="opinions-grid">
+                {opinions.map((article) => (
+                  <ArticleCard key={article.id} article={article} variant="text" />
+                ))}
+              </div>
+            </div>
+          )}
+
+          {press.length > 0 && (
+            <div className="press-column">
+              <SectionHeader
+                id="press-heading"
+                title={pressSpec.title}
+                subtitle={pressSpec.description}
+                moreHref={pressSpec.href}
+                moreLabel="كل المتابعات"
+              />
+              <div className="rail-stack">
+                {press.map((article) => (
+                  <ArticleCard key={article.id} article={article} variant="row" showExcerpt={false} />
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* 4. News & Updates (Organized Secondary Space) */}
+      {news.length > 0 && (
+        <section className="section-block news-band" aria-labelledby="news-heading">
+          <SectionHeader
+            id="news-heading"
+            title={newsSpec.title}
+            subtitle={newsSpec.description}
+            moreHref={newsSpec.href}
+            moreLabel="قسم الأخبار"
+          />
+          <div className="news-grid">
+            {news.map((article) => (
+              <ArticleCard key={article.id} article={article} variant="news" showExcerpt={false} />
+            ))}
+          </div>
+        </section>
+      )}
+    </>
+  );
 }
