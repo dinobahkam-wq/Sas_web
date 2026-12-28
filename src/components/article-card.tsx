@@ -20,12 +20,15 @@ export function ArticleCard({
   variant = 'normal',
   showExcerpt = true,
   preferredCategoryIds = [],
+  headingLevel = 'h3',
 }: {
   article: Article;
   variant?: CardVariant;
   showExcerpt?: boolean;
   preferredCategoryIds?: readonly number[];
+  headingLevel?: 'h2' | 'h3';
 }) {
+  const Heading = headingLevel;
   const image = article.image;
   const isRow = variant === 'row' || variant === 'compact';
   const isTextOnly = variant === 'text';
@@ -65,9 +68,9 @@ export function ArticleCard({
           {dateText && <time dateTime={article.publishedAt || undefined}>{dateText}</time>}
         </div>
       )}
-      <h3 className="card-title">
+      <Heading className="card-title">
         <Link href={article.path}>{article.title}</Link>
-      </h3>
+      </Heading>
       {showExcerpt && !isRow && variant !== 'news' && article.excerpt && (
         <p className="card-excerpt">
           {summaryForCard(article.excerpt, 155)}

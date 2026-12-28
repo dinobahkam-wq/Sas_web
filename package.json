@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test tests/*.test.ts",
     "test:live": "node --import tsx --test tests/live.integration.ts",
-    "check": "npm run typecheck && npm test"
+    "check": "npm run typecheck && npm test",
+    "test:pages": "node --import tsx --test tests/pages.integration.ts"
   },
   "engines": {
     "node": ">=22.12.0"

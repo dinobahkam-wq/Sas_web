@@ -1,4 +1,4 @@
-# SAS Web — Editorial Foundation V1.2
+# SAS Web — Editorial Pages V1
 
 الواجهة الأمامية المستقلة لمنصة ساس للإعلام والدراسات. WordPress على sas-media.net هو المصدر الوحيد للمحتوى. هذه نسخة تطوير تحريرية مع نظام التصميم والهوية المعتمدين مبدئيًا، وليست إطلاقًا عامًا.
 
@@ -21,12 +21,14 @@ npm run dev
 - `npm run check`: TypeScript + اختبارات محلية دون اتصال بوردبريس.
 - `npm run test:live`: اختبار REST العام (يعتمد على الشبكة واستمرار المواد المستخدمة).
 - `npm run build`: بناء إنتاج مع جلب الصفحة الرئيسية من المصدر الفعلي. لا كتابة أو نشر تلقائي.
+- `npm run test:pages`: اختبار HTML والمسارات في معاينة إنتاج محلية تعمل مسبقًا (المنفذ الافتراضي 3000؛ `SAS_TEST_URL` لاختبار منفذ آخر).
 - `npm start`: تشغيل بعد البناء؛ للنشر المستقل، يستخدم المختص حزمة Next standalone بعد نسخ ملفات static اللازمة.
 
 ## التوثيق
 - [استكشاف WordPress V1](docs/SAS-Web-Discovery-V1.md)
 - [الهندسة والقرارات الفنية](docs/ARCHITECTURE.md)
 - [نظام التصميم والهوية الطباعية](docs/DESIGN_SYSTEM.md)
+- [صفحات التحرير V1](docs/EDITORIAL_PAGES_V1.md)
 - [قواعد العمل](AGENTS.md)
 
 ## الحدود

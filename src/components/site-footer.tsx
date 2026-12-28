@@ -23,6 +23,7 @@ export function SiteFooter() {
               منصة ساس للإعلام والدراسات — «من الخبر إلى المعرفة». منصة إعلامية وبحثية مستقلة
               تقدّم الدراسات والتقارير والتحليلات السياسية والاقتصادية والمتابعات الإخبارية الموثقة.
             </p>
+            <Link className="footer-about" href="/about">عن ساس</Link>
           </div>
 
           <div className="footer-col">
@@ -51,6 +52,9 @@ export function SiteFooter() {
               </li>
               <li>
                 <Link href="/news">الأخبار والمستجدات</Link>
+              </li>
+              <li>
+                <Link href="/media">الوسائط والبرامج</Link>
               </li>
               <li>
                 <Link href="/archive">الأرشيف العام</Link>

@@ -65,8 +65,7 @@ export default async function Home() {
             <div className="lead-knowledge-col">
               <SectionHeader
                 id="lead-knowledge-heading"
-                title="الدراسة الرئيسية"
-                subtitle="من الخبر إلى المعرفة — دراسات وأوراق تقدير موقف"
+                title="الرئيسية"
                 moreHref="/reports"
                 moreLabel="جميع الدراسات"
                 accent="gold"

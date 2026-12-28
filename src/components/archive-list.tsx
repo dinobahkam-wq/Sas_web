@@ -1,16 +1,21 @@
 import Link from 'next/link';
 import { ArticleCard } from './article-card';
 import type { ArticlePage } from '@/lib/wordpress/client';
-export function ArchiveList({result,path,query}:{result:ArticlePage;path:string;query?:string}){
-  const url=(page:number)=>{const params=new URLSearchParams();if(query)params.set('q',query);if(page>1)params.set('page',String(page));return path+(params.size?'?'+params.toString():'');};
+import { pageHref,paginationWindow } from '@/lib/content-pages';
+
+const ar=(value:number)=>value.toLocaleString('ar-YE');
+export function ArchiveList({result,path,filters={},preferredCategoryIds=[],textOnly=false}:{result:ArticlePage;path:string;filters?:Record<string,string|undefined>;preferredCategoryIds?:readonly number[];textOnly?:boolean}){
+  const url=(page:number)=>pageHref(path,page,filters);
+  const previous=result.page>1;
+  const next=result.totalPages!==null?result.page<result.totalPages:result.items.length===result.perPage;
+  const pages=result.totalPages!==null?paginationWindow(result.page,result.totalPages):[];
   return <>
-    {result.total!==null&&<p className="meta" style={{marginBottom:22}}>{result.total.toLocaleString('ar-YE')} مادة</p>}
-    {result.items.length?<div className="card-grid">{result.items.map(article=><ArticleCard key={article.id} article={article}/>)}</div>:<p className="notice">لا توجد مواد مطابقة.</p>}
-    {(result.page>1||(result.totalPages!==null?result.page<result.totalPages:result.items.length===result.perPage))&&
-      <nav className="pagination" aria-label="صفحات النتائج">
-        {result.page>1&&<Link href={url(result.page-1)}>السابق</Link>}
-        <span className="meta">صفحة {result.page.toLocaleString('ar-YE')}{result.totalPages!==null&&result.totalPages>0?' من '+result.totalPages.toLocaleString('ar-YE'):''}</span>
-        {(result.totalPages!==null?result.page<result.totalPages:result.items.length===result.perPage)&&<Link href={url(result.page+1)}>التالي</Link>}
-      </nav>}
+    {result.total!==null&&<div className="archive-result-meta"><span>{ar(result.total)} مادة</span>{result.totalPages!==null&&result.totalPages>0&&<span>صفحة {ar(result.page)} من {ar(result.totalPages)}</span>}</div>}
+    {result.items.length?<div className={'card-grid inner-card-grid'+(textOnly?' opinion-archive':'')}>{result.items.map(article=><ArticleCard key={article.id} article={article} variant={textOnly?'text':'normal'} headingLevel="h2" preferredCategoryIds={preferredCategoryIds}/>)}</div>:<div className="notice empty-content"><p>لا توجد مواد منشورة مطابقة في هذا القسم حتى الآن.</p><Link href="/archive">تصفح الأرشيف العام</Link></div>}
+    {(previous||next)&&<nav className="pagination archive-pagination" aria-label="صفحات النتائج">
+      {previous&&<Link href={url(result.page-1)} rel="prev">السابق</Link>}
+      {pages.length>0?<div className="page-numbers">{pages.map((page,index)=>page==='gap'?<span key={'gap-'+index} aria-hidden="true">…</span>:page===result.page?<span className="page-current" aria-current="page" key={page}>{ar(page)}</span>:<Link key={page} href={url(page)} aria-label={'صفحة '+ar(page)}>{ar(page)}</Link>)}</div>:<span className="meta">صفحة {ar(result.page)}</span>}
+      {next&&<Link href={url(result.page+1)} rel="next">التالي</Link>}
+    </nav>}
   </>;
 }

@@ -17,6 +17,10 @@ const config = (phase: string): NextConfig => {
       '/*': ['./.local-fonts/**/*', './public/fonts/**/*'],
       'next-server': ['./.local-fonts/**/*', './public/fonts/**/*'],
     },
+    async redirects() {
+      // Match the historical percent-encoded WordPress page before dynamic routing.
+      return [{source: "/"+encodeURIComponent("عن-المنصة"), destination: "/about", permanent: false}];
+    },
     async headers() {
       return [
         { source: '/:path*', headers: [
