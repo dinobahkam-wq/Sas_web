@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { EditorialIcon, type EditorialIconName } from './editorial-icon';
@@ -20,9 +21,26 @@ const headerLinks: {href:string;label:string;icon:EditorialIconName}[] = [
 export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
+  const searchInput = useRef<HTMLInputElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const searchButton = useRef<HTMLButtonElement>(null);
+  const openedFrom = useRef<'menu'|'search'>('menu');
+
+  function openSearch() {
+    openedFrom.current='search';
+    // Reveal and focus in the same user gesture, including touch keyboards.
+    if(!menuOpen)flushSync(()=>setMenuOpen(true));
+    searchInput.current?.focus();
+  }
+  function closeDrawer(restoreFocus=false) {
+    setMenuOpen(false);
+    if(restoreFocus)(openedFrom.current==='search'?searchButton:menuButton).current?.focus();
+  }
 
   return (
-    <header className="site-header">
+    <header className="site-header" onKeyDown={event=>{
+      if(event.key==='Escape'&&menuOpen){event.preventDefault();closeDrawer(true);}
+    }}>
       <div className="container masthead">
         <Link className="brand-lockup" href="/" aria-label="ساس للإعلام والدراسات، الصفحة الرئيسية">
           <img
@@ -58,12 +76,21 @@ export function SiteHeader() {
           <button
             type="button"
             className="mobile-menu-btn"
+            ref={menuButton}
             aria-expanded={menuOpen}
             aria-controls="mobile-nav-drawer"
-            onClick={() => setMenuOpen((prev) => !prev)}
+            onClick={() => {
+              if(menuOpen)closeDrawer();
+              else {openedFrom.current='menu';setMenuOpen(true);}
+            }}
           >
-            <EditorialIcon name={menuOpen?'close':'menu-search'}/>
-            {menuOpen ? 'إغلاق' : 'القائمة والبحث'}
+            <EditorialIcon name={menuOpen?'close':'menu'}/>
+            {menuOpen ? 'إغلاق' : 'القائمة'}
+          </button>
+          <button type="button" className="mobile-search-btn" ref={searchButton}
+            aria-label="البحث في ساس" aria-expanded={menuOpen} aria-controls="mobile-nav-drawer"
+            onClick={openSearch}>
+            <EditorialIcon name="search"/>
           </button>
           <a className="header-social" href={sasFacebookUrl} target="_blank" rel="noopener noreferrer" aria-label="منصة ساس على فيسبوك (يفتح في نافذة جديدة)">
             <EditorialIcon name="facebook"/>
@@ -96,6 +123,7 @@ export function SiteHeader() {
             </label>
             <input
               id="mobile-site-search"
+              ref={searchInput}
               name="q"
               type="search"
               placeholder="ابحث في ساس..."
@@ -114,7 +142,7 @@ export function SiteHeader() {
                   key={item.href}
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
-                  onClick={() => setMenuOpen(false)}
+                  onClick={() => closeDrawer()}
                 >
                   <EditorialIcon name={item.icon}/><span>{item.label}</span>
                 </Link>

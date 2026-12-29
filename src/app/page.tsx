@@ -12,14 +12,20 @@ type PortalSection = ReturnType<typeof planHomePortal>['sections'][number];
 function HomeSection({section}:{section:PortalSection}){
   if(!section.items.length)return null;
   const {key,spec,id,items}=section;
-  const variant = key==='study-report'?'normal':key==='opinion'?'text':key==='news'?'news':'row';
-  const grid = key==='study-report'?'reports-grid':key==='opinion'?'opinions-grid':key==='news'?'news-grid':'rail-stack';
+  const variant = key==='opinion'?'opinion':key==='news'?'news-row':key==='political-analysis'?'analysis':'row';
+  const grid = key==='opinion'?'opinions-grid':key==='news'?'news-grid editorial-news-list':'rail-stack';
   return <section className={`portal-section portal-section--${key}`} aria-labelledby={id}>
     <SectionHeader icon={productIcons[key]} id={id} title={spec.title} moreHref={spec.href} moreLabel="عرض الكل"/>
-    <div className={grid}>
+    {key==='study-report' ? <div className={`report-editorial-layout${items.length===1?' single-report':''}`}>
+      <ArticleCard article={items[0]} variant="lead" preferredCategoryIds={spec.categoryIds}/>
+      {items.length>1&&<div className="report-secondary-list">
+        {items.slice(1).map(article=><ArticleCard key={article.id} article={article} variant="row"
+          showExcerpt={false} preferredCategoryIds={spec.categoryIds}/>)}
+      </div>}
+    </div> : <div className={grid}>
       {items.map(article=><ArticleCard key={article.id} article={article} variant={variant}
-        showExcerpt={key==='study-report'||key==='opinion'} preferredCategoryIds={spec.categoryIds}/>)}
-    </div>
+        showExcerpt={key==='opinion'||key==='political-analysis'} preferredCategoryIds={spec.categoryIds}/>)}
+    </div>}
   </section>;
 }
 
@@ -34,7 +40,7 @@ export default async function Home() {
     <div className="container portal-content">
       {spotlight.length>0&&<section className="portal-spotlight" aria-labelledby="home-spotlight">
         <SectionHeader icon="spotlight" id="home-spotlight" title="مختارات ساس" moreHref="/archive" moreLabel="جميع المواد" accent="gold"/>
-        <div className="portal-spotlight-grid">
+        <div className="portal-spotlight-grid" role="region" aria-labelledby="home-spotlight" tabIndex={0}>
           {spotlight.map(({key,article})=><ArticleCard key={article.id} article={article} variant="row"
             showExcerpt={false} preferredCategoryIds={editorialProducts[key].categoryIds}/>)}
         </div>

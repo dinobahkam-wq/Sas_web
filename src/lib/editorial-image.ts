@@ -26,3 +26,13 @@ export function imagePresentation(image: ArticleImage, articleId: number) {
     : 'photo';
   return {kind, ratio, known};
 }
+
+/** Crop only modestly and only when proportions/metadata suggest a photo.
+ * Square graphics, portraits, covers, unknown dimensions and map/graphic
+ * metadata remain fully visible in their fixed-size preview slot. */
+export function imageCardFit(image:ArticleImage, articleId:number, targetRatio:number):'contain'|'cover' {
+  const {kind,ratio}=imagePresentation(image,articleId);
+  if(kind!=='photo'||ratio<1.2||!Number.isFinite(targetRatio)||targetRatio<=0)return 'contain';
+  if(/غلاف|إنفوجرافيك|انفوجرافيك|خريطة|infographic|\bmap\b|\bcover\b/i.test(image.alt))return 'contain';
+  return Math.min(ratio/targetRatio,targetRatio/ratio)>=0.74?'cover':'contain';
+}

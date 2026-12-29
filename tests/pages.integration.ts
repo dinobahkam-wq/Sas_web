@@ -42,7 +42,9 @@ test('homepage is a regional editorial portal with real distinct sections, origi
   assert.equal(new Set(ids).size,ids.length);
   assert.ok(ids.every(link=>/^\/post\/\d+$/.test(link)));
   assert.equal($('#mobile-nav-drawer').length,1);
-  assert.equal($('.mobile-menu-btn').text(),'القائمة والبحث');
+  assert.equal($('.mobile-menu-btn').text(),'القائمة');
+  assert.equal($('.mobile-search-btn').attr('aria-controls'),'mobile-nav-drawer');
+  assert.equal($('.mobile-search-btn').attr('aria-label'),'البحث في ساس');
   assert.equal($('.mobile-menu-btn svg').length,1);
   assert.equal($('.header-social').attr('href'),'https://www.facebook.com/share/1Ef2xXRhoG/');
   assert.equal($('.section-heading-text svg').length,$('.section-heading-text').length);
@@ -51,6 +53,15 @@ test('homepage is a regional editorial portal with real distinct sections, origi
   assert.ok(new Set(cards.map((_,card)=>$(card).attr('data-editorial-tone')).get()).size>=2);
   assert.equal($('.portal-content .card-title .title-ink').length,$('.portal-content .card-title').length);
   assert.ok($('.portal-content .category-pill').length);
+  assert.equal($('.report-editorial-layout .layout-lead').length,1);
+  assert.ok($('.report-secondary-list .variant-row').length);
+  assert.ok($('.portal-section--political-analysis .layout-analysis .card-excerpt').length);
+  assert.ok($('.portal-section--news .layout-news-row').length);
+  assert.equal($('.portal-section--news .variant-normal').length,0);
+  assert.ok($('.portal-section--opinion .author-name').length);
+  assert.ok($('.portal-section--opinion .layout-opinion').length);
+  assert.doesNotMatch($('.portal-section--opinion .author-name').text(),/Abdullah/);
+  assert.equal($('.portal-spotlight-grid').attr('tabindex'),'0');
   assert.ok($('.card-media [data-media-kind="paper"]').length);
   assert.ok($('.card-media [data-media-kind="photo"]').length);
   assert.equal($('.card-media .media-artwork img').length,$('.card-media').length);

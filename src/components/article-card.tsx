@@ -5,6 +5,7 @@ import { categoryIdFor, categoryLabelFor, summaryForCard } from '@/lib/editorial
 import { categoryTone } from '@/lib/editorial-identity';
 import { CategoryPill, DatePill } from './article-meta';
 import { EditorialImage } from './editorial-image';
+import { opinionByline } from '@/lib/editorial-byline';
 
 export const isStudy = (article: Article) =>
   article.categoryIds.some((id) => [10, 15].includes(id));
@@ -16,7 +17,7 @@ export function primaryCategoryLabel(article: Article, preferredCategoryIds: rea
   return categoryLabelFor(article.categoryIds, preferredCategoryIds);
 }
 
-type CardVariant = 'normal' | 'lead' | 'compact' | 'row' | 'text' | 'news';
+type CardVariant = 'normal' | 'lead' | 'compact' | 'row' | 'text' | 'news' | 'analysis' | 'opinion' | 'news-row';
 
 export function ArticleCard({
   article,
@@ -33,10 +34,12 @@ export function ArticleCard({
 }) {
   const Heading = headingLevel;
   const image = article.image;
-  const isRow = variant === 'row' || variant === 'compact';
-  const isTextOnly = variant === 'text';
+  const isRow = ['row','compact','analysis','news-row'].includes(variant);
+  const isTextOnly = variant === 'text' || variant === 'opinion';
   const category = primaryCategoryLabel(article, preferredCategoryIds);
   const tone = categoryTone(categoryIdFor(article.categoryIds, preferredCategoryIds));
+  const byline = tone==='opinion' ? opinionByline(article) : null;
+  const excerpt = byline?.excerpt ?? article.excerpt;
 
   const visual =
     !isTextOnly && image ? (
@@ -58,12 +61,16 @@ export function ArticleCard({
           <DatePill publishedAt={article.publishedAt}/>
         </div>
       )}
+      {byline && <div className="card-byline">
+        <span className="author-avatar" aria-hidden="true">{byline.initials}</span>
+        <span className="author-name">{byline.name}</span>
+      </div>}
       <Heading className="card-title">
         <Link href={article.path}><span className="title-ink">{westernDigits(article.title)}</span></Link>
       </Heading>
-      {showExcerpt && !isRow && variant !== 'news' && article.excerpt && (
+      {showExcerpt && (!isRow || variant === 'analysis') && variant !== 'news' && excerpt && (
         <p className="card-excerpt">
-          {westernDigits(summaryForCard(article.excerpt, 155))}
+          {westernDigits(summaryForCard(excerpt, variant === 'analysis' ? 125 : 155))}
         </p>
       )}
     </div>
@@ -78,7 +85,7 @@ export function ArticleCard({
         : 'variant-normal';
 
   return (
-    <article data-editorial-tone={tone} className={`editorial-card ${variantClass}${!visual ? ' no-image' : ''}`}>
+    <article data-editorial-tone={tone} className={`editorial-card ${variantClass} layout-${variant}${!visual ? ' no-image' : ''}`}>
       {isRow ? (
         <>
           {details}

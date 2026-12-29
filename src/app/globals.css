@@ -2197,3 +2197,213 @@ input:focus-visible {
     width: min(100%, var(--media-reading-mobile-width));
   }
 }
+
+/* SAS Editorial Layout System V2. One preview slot per use; original
+   documents/graphics remain intact and the original reading layout stays put. */
+.card-media.editorial-media,
+.editorial-card:not(.variant-row) .card-media.editorial-media {
+  aspect-ratio: 16 / 9;
+  padding: 0;
+}
+.card-media .media-artwork,
+.editorial-card:not(.variant-row) .card-media .media-artwork,
+.editorial-card:not(.variant-row) .card-media :is([data-media-kind="paper"], [data-media-kind="portrait"]) {
+  width: calc(var(--media-fit-wide) * 0.95);
+}
+.variant-row .card-media.editorial-media,
+.variant-row .card-media.editorial-media:has(:is([data-media-kind="paper"], [data-media-kind="portrait"])) {
+  aspect-ratio: 4 / 3;
+}
+.variant-row .card-media .media-artwork,
+.variant-row .card-media :is([data-media-kind="paper"], [data-media-kind="portrait"]) {
+  width: calc(var(--media-fit-compact) * 0.94);
+}
+.editorial-card:not(.variant-row) .card-media [data-fit-wide="cover"],
+.variant-row .card-media [data-fit-compact="cover"] {
+  width: 95%;
+  height: 95%;
+  aspect-ratio: auto;
+}
+.editorial-card:not(.variant-row) .card-media [data-fit-wide="cover"] .card-image,
+.variant-row .card-media [data-fit-compact="cover"] .card-image {
+  object-fit: cover;
+  object-position: center;
+}
+
+/* Lead and supporting reports: a real editorial hierarchy, not equal cards. */
+.report-editorial-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  gap: clamp(20px, 3vw, 42px);
+  align-items: start;
+}
+.report-editorial-layout.single-report { grid-template-columns: minmax(0, 620px); }
+.report-editorial-layout .layout-lead .card-title {
+  font-size: clamp(19px, 2.15vw, 27px);
+  line-height: 1.6;
+}
+.report-secondary-list { min-width: 0; display: grid; gap: 18px; }
+.report-secondary-list > .editorial-card {
+  grid-template-columns: minmax(0, 1fr) clamp(112px, 12vw, 168px);
+  border-block-end: 1px solid var(--sas-line-soft);
+  padding-block-end: 18px;
+}
+.report-secondary-list > .editorial-card.no-image { grid-template-columns: minmax(0, 1fr); }
+.report-secondary-list .card-title { font-size: clamp(16px,1.45vw,20px); line-height: 1.65; }
+.portal-section--political-analysis .layout-analysis {
+  grid-template-columns: minmax(0,1fr) clamp(108px, 12vw, 158px);
+}
+.portal-section--political-analysis .layout-analysis.no-image { grid-template-columns: minmax(0,1fr); }
+.layout-analysis .card-title { font-size: clamp(17px,1.5vw,20px); line-height: 1.63; }
+.layout-analysis .card-excerpt { font-size: 13px; line-height: 1.8; }
+
+/* Opinion: verified writer names and initials, never publisher avatars. */
+.card-byline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-block: 6px 8px;
+  color: var(--sas-ink);
+  min-width: 0;
+}
+.author-avatar {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 34px;
+  block-size: 34px;
+  border: 1px solid color-mix(in srgb, var(--article-accent) 32%, var(--sas-bg));
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--article-accent) 12%, var(--sas-bg));
+  color: color-mix(in srgb, var(--article-accent) 65%, var(--sas-ink));
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: .5px;
+}
+.author-name { font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
+.portal-spotlight-grid .card-byline { gap: 6px; margin-block: 4px 6px; }
+.portal-spotlight-grid .author-avatar { inline-size: 26px; block-size: 26px; font-size: 11px; }
+.portal-spotlight-grid .author-name { font-size: 13px; }
+
+/* News prioritizes scanning and keeps the same list rhythm on mobile. */
+.editorial-news-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 32px;
+}
+.news-grid.editorial-news-list .editorial-card.layout-news-row {
+  grid-template-columns: minmax(0,1fr) clamp(96px, 10vw, 140px);
+  border-block-end: 1px solid var(--sas-line-soft);
+  padding-block-end: 12px;
+}
+.news-grid.editorial-news-list .editorial-card.no-image { grid-template-columns: minmax(0,1fr); }
+.layout-news-row .card-title { line-height: 1.6; }
+.inner-card-grid .layout-news-row { border-block-end: 1px solid var(--sas-line-soft); padding-block-end: 12px; }
+
+/* Controls and metadata need stronger contrast and accessible target sizes. */
+.section-more {
+  min-height: 40px;
+  padding: 8px 12px;
+  border-color: color-mix(in srgb, var(--section-ink, var(--sas-teal)) 27%, var(--sas-bg));
+  border-radius: 6px;
+  color: var(--sas-teal-dark);
+  font-size: 13px;
+  background: color-mix(in srgb, var(--section-ink, var(--sas-teal)) 5%, var(--sas-bg));
+}
+.portal-content .section-header { column-gap: 12px; }
+.card-meta-row { font-size: 13px; margin-block-end: 8px; }
+.date-pill { color: #394B45; border-color: #D6DCD5; }
+.category-pill {
+  color: color-mix(in srgb, var(--article-accent, var(--sas-teal)) 38%, var(--sas-ink));
+  border-color: color-mix(in srgb, var(--article-accent, var(--sas-teal)) 25%, transparent);
+}
+.mobile-search-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 44px;
+  block-size: 44px;
+  flex: none;
+  color: var(--sas-teal-dark);
+  background: var(--sas-bg);
+  border: 1px solid var(--sas-line);
+  border-radius: 4px;
+}
+.mobile-search-btn:hover, .mobile-menu-btn:hover {
+  border-color: var(--sas-teal);
+  color: var(--sas-teal-dark);
+}
+@media (min-width:861px) {
+  .mobile-drawer.open { display: none; }
+}
+@media (max-width:860px) {
+  .mobile-search-btn { display: inline-flex; }
+  .mobile-menu-btn { min-height:44px; }
+  .brand-logo { width: 98px; }
+  .header-actions .header-social { min-height: 44px; }
+  .report-editorial-layout { grid-template-columns: minmax(0,1fr); }
+  .report-secondary-list > .editorial-card { grid-template-columns: minmax(0,1fr) 116px; }
+}
+@media (max-width:560px) {
+  .card-meta-row, .variant-row .card-meta-row { font-size: 13px; gap: 5px 4px; }
+  .variant-row .category-pill, .variant-row .date-pill { padding-inline: 5px; }
+  .section-more { min-height: 44px; padding-inline: 9px; }
+  .portal-content .section-header { gap: 10px; }
+  .header-actions { gap: 6px; }
+  .mobile-menu-btn { padding-inline: 10px; }
+  .report-editorial-layout { gap: 18px; }
+  .report-secondary-list > .editorial-card { grid-template-columns: minmax(0, 1fr) 94px; gap: 12px; }
+  .report-secondary-list > .editorial-card.no-image { grid-template-columns: minmax(0,1fr); }
+  .portal-section--political-analysis .layout-analysis { grid-template-columns: minmax(0,1fr) 106px; }
+  .portal-section--political-analysis .layout-analysis.no-image { grid-template-columns: minmax(0,1fr); }
+  .news-grid.editorial-news-list { grid-template-columns: minmax(0,1fr); gap: 12px; }
+  .news-grid.editorial-news-list .editorial-card.layout-news-row { grid-template-columns: minmax(0,1fr) 94px; gap: 12px; }
+  .news-grid.editorial-news-list .editorial-card.no-image { grid-template-columns: minmax(0,1fr); }
+
+  /* Only spotlight is horizontally scrollable. A next-card peek indicates
+     more; native touch/keyboard scroll, no auto-play or hidden articles. */
+  .portal-spotlight-grid {
+    display: grid;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(86%, 320px);
+    gap: 12px;
+    align-items: start;
+    padding: 4px 2px 10px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline-start: 2px;
+    scrollbar-width: thin;
+    scrollbar-color: #C7A45E var(--sas-bg);
+  }
+  .portal-spotlight-grid > * {
+    scroll-snap-align: start;
+    border: 1px solid var(--sas-line);
+    border-radius: 5px;
+    padding: 12px;
+    background: color-mix(in srgb, var(--sas-surface) 32%, var(--sas-bg));
+    align-self: stretch;
+  }
+  .portal-spotlight-grid > * + * {
+    padding: 12px;
+    border-inline-start: 1px solid var(--sas-line);
+    border-block-start: 1px solid var(--sas-line);
+  }
+  .portal-spotlight-grid .editorial-card.variant-row { grid-template-columns: minmax(0,1fr) 68px; gap: 8px; }
+  .portal-spotlight-grid .editorial-card.variant-row.no-image { grid-template-columns: minmax(0,1fr); }
+  .portal-spotlight-grid .card-title { font-size: 16px; }
+}
+@media (max-width:350px) {
+  .brand-logo { width: 86px; }
+  .mobile-menu-btn { padding-inline: 7px; }
+  .masthead { gap: 8px; }
+  .header-actions { gap: 5px; }
+  .section-more { padding-inline: 7px; }
+  .portal-content .section-heading-text { font-size: 17px; }
+  .portal-spotlight-grid .editorial-card.variant-row { grid-template-columns: minmax(0,1fr) 62px; }
+}
+.inner-card-grid.news-archive { grid-template-columns: repeat(2,minmax(0,1fr)); }
+@media (max-width:560px) {
+  .inner-card-grid.news-archive { grid-template-columns: minmax(0,1fr); gap: 14px; }
+}

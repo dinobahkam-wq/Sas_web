@@ -1,5 +1,6 @@
 import { load } from 'cheerio';
 import sanitizeHtml from 'sanitize-html';
+import { explicitSourceByline, type SourceByline } from '../editorial-byline';
 import { parseEmbeddedAuthor, parseEmbeddedMedia, type WpMedia, type WpPost } from './schema';
 
 export type ArticleImage = { url: string; alt: string; width: number | null; height: number | null; cardUrl: string; variants: string[] };
@@ -7,6 +8,7 @@ export type Article = {
   id: number; slug: string; path: string; originalLink: string | null; title: string;
   excerpt: string; bodyHtml: string; publishedAt: string | null; modifiedAt: string | null;
   categoryIds: number[]; tagIds: number[]; authorId: number | null; publisher: string | null;
+  sourceByline?: SourceByline | null;
   featuredMediaId: number | null; image: ArticleImage | null; documents: {url:string;label:string}[];
 };
 export function plainText(html: string): string {
@@ -81,5 +83,6 @@ export function normalizePost(post:WpPost,origin:string,fallback:WpMedia|null=nu
   return {id:post.id,slug:decodeSlug(post.slug),path:'/post/'+post.id,originalLink:originalLink?.startsWith('https://')?originalLink:null,title,
     excerpt:plainText(post.excerpt?.rendered||''),bodyHtml,publishedAt:wordpressUtc(post.date_gmt),modifiedAt:wordpressUtc(post.modified_gmt),
     categoryIds:post.categories,tagIds:post.tags,authorId:post.author||null,publisher:parseEmbeddedAuthor(post)?.name?plainText(parseEmbeddedAuthor(post)!.name!):null,
+    sourceByline:post.categories.includes(11)?explicitSourceByline(bodyHtml)||explicitSourceByline(post.excerpt?.rendered||''):null,
     featuredMediaId:post.featured_media||null,image,documents};
 }

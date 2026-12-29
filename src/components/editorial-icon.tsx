@@ -12,6 +12,7 @@ const paths = {
   archive: <><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v11h14V9M10 13h4"/></>,
   media: <><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></>,
   search: <><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></>,
+  menu: <path d="M3 5h18M3 12h18M3 19h18"/>,
   'menu-search': <><path d="M3 5h18M3 11h8M3 17h6"/><circle cx="16" cy="15" r="3.5"/><path d="m18.6 17.6 3 3"/></>,
   close: <path d="m6 6 12 12M18 6 6 18"/>,
   calendar: <><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M8 14h2m4 0h2m-8 3h2"/></>,
