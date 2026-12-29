@@ -1,7 +1,4 @@
-'use client';
-
 import { useEffect, useRef } from 'react';
-import { usePathname, useSearchParams } from 'next/navigation';
 import { motion } from '@/lib/motion';
 
 // Adapted from SAS_Platform/src/components/sas-public-scroll-reveal.tsx
@@ -10,21 +7,17 @@ import { motion } from '@/lib/motion';
 const selector = '[data-sas-reveal]';
 const noReveal = '[data-sas-no-reveal], [hidden], [inert], [aria-hidden="true"]';
 
-export function SasMotion() {
-  const pathname = usePathname();
-  const params = useSearchParams();
-  const route = pathname + '?' + params.toString();
-  const previousRoute = useRef(route);
-
+// This hook is imported by the existing SiteHeader client boundary.
+// No independently streamed client element, Suspense, or search-param bailout.
+export function useSasMotion(pathname: string) {
+  const previousRoute = useRef<string | null>(null);
   useEffect(() => {
-    const entering = previousRoute.current !== route;
-    previousRoute.current = route;
     const root = document.getElementById('main');
     if (!root || !('IntersectionObserver' in window) || typeof Element.prototype.animate !== 'function') return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const print = window.matchMedia('print');
     const allowed = () => !reduced.matches && !print.matches && !document.hidden;
-    const seen = new WeakSet<Element>();
+    let seen = new WeakSet<Element>();
     const observed = new Set<HTMLElement>();
     const active = new Map<HTMLElement, Animation>();
     let frame = 0;
@@ -63,6 +56,17 @@ export function SasMotion() {
     function scan() {
       frame = 0;
       if (stopped) return;
+      // Path changes are signalled by the existing header's usePathname hook.
+      // A query-only change that replaces main content is observed here after
+      // commit; no router patch, continuous polling, or Suspense is required.
+      const route = window.location.pathname + window.location.search;
+      if (previousRoute.current !== route) {
+        const entering = previousRoute.current !== null;
+        previousRoute.current = route;
+        cancelAll();
+        seen = new WeakSet<Element>();
+        if (entering) animate(root!, [{ opacity: motion.pageOpacity }, { opacity: 1 }], motion.pageDuration, 'sas-page-entry');
+      }
       // Removed/filtered results cannot accumulate observer references.
       for (const element of observed) if (!root!.contains(element)) {
         observer.unobserve(element); observed.delete(element);
@@ -109,12 +113,9 @@ export function SasMotion() {
       // Keyboard users never wait for an incoming page to reach full opacity.
       finish(root!);
     }
-    // Only an incoming App Router navigation, not a delay before following a link.
-    // Opacity alone avoids layout movement and does not change scroll restoration.
-    if (entering) animate(root, [{ opacity: motion.pageOpacity }, { opacity: 1 }], motion.pageDuration, 'sas-page-entry');
     scan();
     const mutations = new MutationObserver(schedule);
-    mutations.observe(root, { childList: true, subtree: true });
+    mutations.observe(root, { childList: true, subtree: true, characterData: true });
     reduced.addEventListener('change', preferenceChanged);
     print.addEventListener('change', preferenceChanged);
     document.addEventListener('visibilitychange', preferenceChanged);
@@ -133,7 +134,5 @@ export function SasMotion() {
       window.removeEventListener('beforeprint', cancelAll);
       window.removeEventListener('afterprint', schedule);
     };
-  }, [route]);
-
-  return null;
+  }, [pathname]);
 }

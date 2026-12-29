@@ -1,0 +1,65 @@
+import { useEffect } from 'react';
+import { readingProgress } from './motion';
+
+/** Attach only to server-rendered article markup, and never to related items. */
+export function useReadingProgress(pathname: string) {
+  useEffect(() => {
+    if (!/^\/post\/[1-9]\d*\/?$/.test(pathname)) return;
+    const root = document.getElementById('main');
+    if (!root) return;
+    let activeBar: HTMLElement | null = null;
+    let activeArticle: HTMLElement | null = null;
+    let activeId: string | undefined;
+    let release: (() => void) | undefined;
+    function sync() {
+      const bar = root!.querySelector<HTMLElement>('.sas-reading-progress[data-reading-article]');
+      const article = root!.querySelector<HTMLElement>('#sas-reading-article');
+      const id = bar?.dataset.readingArticle;
+      if (bar === activeBar && article === activeArticle && id === activeId) return;
+      release?.();
+      release = undefined;
+      activeBar = bar;
+      activeArticle = article;
+      activeId = id;
+      if (!bar || !article || !id) return;
+      let frame = 0;
+      let last = -1;
+      function update() {
+        frame = 0;
+        const rect = article!.getBoundingClientRect();
+        const value = readingProgress(rect.top, rect.bottom, window.innerHeight);
+        const percent = Math.round(value * 100);
+        bar!.style.setProperty('--reading-progress', String(value));
+        if (last !== percent) {
+          last = percent;
+          bar!.setAttribute('aria-valuenow', String(percent));
+        }
+        bar!.dataset.ready = 'true';
+      }
+      const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+      const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(schedule);
+      observer?.observe(article);
+      window.addEventListener('scroll', schedule, { passive: true });
+      window.addEventListener('resize', schedule);
+      article.addEventListener('load', schedule, true);
+      update();
+      release = () => {
+        if (frame) cancelAnimationFrame(frame);
+        observer?.disconnect();
+        window.removeEventListener('scroll', schedule);
+        window.removeEventListener('resize', schedule);
+        article.removeEventListener('load', schedule, true);
+        delete bar.dataset.ready;
+        bar.style.removeProperty('--reading-progress');
+        bar.setAttribute('aria-valuenow', '0');
+      };
+    }
+    sync();
+    const mutations = new MutationObserver(sync);
+    mutations.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-reading-article'] });
+    return () => {
+      mutations.disconnect();
+      release?.();
+    };
+  }, [pathname]);
+}

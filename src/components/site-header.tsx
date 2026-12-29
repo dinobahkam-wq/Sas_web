@@ -6,6 +6,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { EditorialIcon, type EditorialIconName } from './editorial-icon';
 import { sasFacebookUrl } from '@/lib/editorial-identity';
+import { useSasMotion } from './sas-motion';
+import { useReadingProgress } from '@/lib/reading-progress-client';
 
 const headerLinks: {href:string;label:string;icon:EditorialIconName}[] = [
   { href: '/', icon: 'home', label: 'الرئيسية' },
@@ -21,6 +23,8 @@ const headerLinks: {href:string;label:string;icon:EditorialIconName}[] = [
 export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
+  useSasMotion(pathname);
+  useReadingProgress(pathname);
   const searchInput = useRef<HTMLInputElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const searchButton = useRef<HTMLButtonElement>(null);

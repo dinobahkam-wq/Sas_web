@@ -39,6 +39,16 @@ test('the enhancement is scoped to explicit public targets and reduced motion',(
   assert.match(css,/data-media-kind="photo"\]\[data-fit-wide="cover"/);
   assert.match(css,/\.sas-reading-progress \{ display: none !important; \}/);
   assert.match(header,/inert=\{!menuOpen\}/);
-  assert.match(layout,/<Suspense fallback=\{null\}><SasMotion \/><\/Suspense>/);
+  assert.doesNotMatch(layout,/SasMotion|useSearchParams/);
+  assert.match(header,/useSasMotion\(pathname\)/);
+  assert.match(header,/useReadingProgress\(pathname\)/);
+  assert.doesNotMatch(engine,/\b(?:useSearchParams|usePathname)\s*\(|export function SasMotion/);
+  assert.match(engine,/window\.location\.pathname \+ window\.location\.search/);
+  const progressMarkup=readFileSync('src/components/reading-progress.tsx','utf8');
+  const progressClient=readFileSync('src/lib/reading-progress-client.ts','utf8');
+  assert.doesNotMatch(progressMarkup,/['"]use client['"]|useEffect|useRef/);
+  assert.match(progressMarkup,/data-reading-article=\{articleId\}/);
+  assert.match(progressClient,/readingProgress\(rect\.top, rect\.bottom, window\.innerHeight\)/);
+  assert.match(progressClient,/window\.removeEventListener\('scroll'/);
   assert.doesNotMatch(css,/animation-iteration-count:\s*infinite/);
 });

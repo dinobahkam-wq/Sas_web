@@ -101,6 +101,7 @@ test('actual study and news render the correct templates and documents on the se
   assert.equal(study('.document-layout').length,1);
   assert.equal(study('.sas-reading-progress[role=progressbar]').length,1);
   assert.equal(study('.sas-reading-progress').attr('aria-valuenow'),'0');
+  assert.equal(study('.sas-reading-progress').attr('data-reading-article'),'5934');
   assert.equal(study('#sas-reading-article').length,1);
   assert.equal(study('#sas-reading-article .related-section').length,0);
   assert.equal(study('.article-heading .category-pill').length,1);
@@ -112,8 +113,20 @@ test('actual study and news render the correct templates and documents on the se
   assert.match(news('h1').text(),/وزير التعليم العالي/);
   assert.equal(news('.document-layout').length,0);
   assert.equal(news('.sas-reading-progress').length,1);
+  assert.equal(news('.sas-reading-progress').attr('data-reading-article'),'5927');
   assert.equal(news('.article-hero [data-media-kind="photo"] img').length,1);
   assert.equal(news('.article-body .wp-block-post-featured-image').length,0);
+});
+
+test('home and article React Flight buffers need no standalone motion or progress client element',async()=>{
+  for(const path of ['/?utm_source=chatgpt.com','/post/5934']){
+    const response=await fetch(new URL(path,base),{headers:{RSC:'1'},signal:AbortSignal.timeout(45000)});
+    assert.equal(response.status,200,path);
+    assert.match(response.headers.get('content-type')||'',/text\/x-component/);
+    const payload=await response.text();
+    assert.match(payload,/"SiteHeader"/,path+' existing client boundary');
+    assert.doesNotMatch(payload,/,"(?:SasMotion|ReadingProgress)"\]/,path+' obsolete client reference');
+  }
 });
 
 test('all primary page types and representative legacy archives render Arabic server HTML',async()=>{

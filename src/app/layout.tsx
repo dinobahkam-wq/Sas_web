@@ -1,10 +1,8 @@
 import type { Metadata } from 'next';
-import { Suspense } from 'react';
 import localFont from 'next/font/local';
 import { isIndexable } from '@/lib/format';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
-import { SasMotion } from '@/components/sas-motion';
 import './globals.css';
 import './motion.css';
 import './section-artwork.css';
@@ -68,7 +66,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
         </main>
         <SiteFooter />
-        <Suspense fallback={null}><SasMotion /></Suspense>
       </body>
     </html>
   );
