@@ -51,6 +51,10 @@ test('homepage is a regional editorial portal with real distinct sections, origi
   assert.ok(new Set(cards.map((_,card)=>$(card).attr('data-editorial-tone')).get()).size>=2);
   assert.equal($('.portal-content .card-title .title-ink').length,$('.portal-content .card-title').length);
   assert.ok($('.portal-content .category-pill').length);
+  assert.ok($('.card-media [data-media-kind="paper"]').length);
+  assert.ok($('.card-media [data-media-kind="photo"]').length);
+  assert.equal($('.card-media .media-artwork img').length,$('.card-media').length);
+  assert.equal($('.card-media.preserve-cover').length,0);
   assert.ok($('.portal-content .date-pill svg').length);
   for(const date of $('.date-pill').get()){
     assert.match($(date).text(),/[0-9]/);
@@ -66,12 +70,12 @@ test('actual study and news render the correct templates and documents on the se
   assert.equal(study('.article-heading .category-pill').length,1);
   assert.equal(study('.article-heading .date-pill svg').length,1);
   assert.match(study('.document-links a').first().attr('href')||'',/^https:\/\/.*\.pdf$/i);
-  assert.equal(study('.document-cover img').length,1);
+  assert.equal(study('.document-cover [data-media-kind="paper"] img').length,1);
   assert.equal(study('.related-section a[href="/post/5934"]').length,0);
   const {$:news}=await open('/post/5927');
   assert.match(news('h1').text(),/وزير التعليم العالي/);
   assert.equal(news('.document-layout').length,0);
-  assert.equal(news('.article-hero img').length,1);
+  assert.equal(news('.article-hero [data-media-kind="photo"] img').length,1);
   assert.equal(news('.article-body .wp-block-post-featured-image').length,0);
 });
 

@@ -37,8 +37,13 @@ function safeImage(post: WpPost, fallback: WpMedia | null, origin: string, title
   const url = safeUrl(media?.source_url,origin,'image') || safeUrl(post.jetpack_featured_media_url,origin,'image');
   if (!url) return null;
   const details = media?.media_details, sizes = details?.sizes || {};
-  const available = Object.values(sizes).map(s=>({url:safeUrl(s.source_url,origin,'image'),width:s.width||0})).filter(s=>s.url);
-  const suitable = available.filter(s=>s.width>=640).sort((a,b)=>a.width-b.width)[0];
+  const available = Object.values(sizes).map(s=>({url:safeUrl(s.source_url,origin,'image'),width:s.width||0,height:s.height||0})).filter(s=>s.url);
+  // WordPress can serve hard-cropped thumbnails. Only downsize using a variant
+  // with the original ratio (allow normal integer-pixel rounding); otherwise
+  // preserve the original, including when dimensions are missing.
+  const width = details?.width, height = details?.height;
+  const suitable = width && height ? available.filter(s=>s.width>=640 && s.height>0
+    && Math.abs(s.width*height/width-s.height)<=1).sort((a,b)=>a.width-b.width)[0] : undefined;
   return {url,alt:plainText(media?.alt_text||'')||title,width:details?.width||null,height:details?.height||null,
     cardUrl:suitable?.url || url,variants:[...new Set([url,...available.flatMap(s=>s.url?[s.url]:[])])]};
 }

@@ -9,12 +9,13 @@ import { categoryIdFor, categoryLabelFor } from '@/lib/editorial-products';
 import { Breadcrumbs } from './page-heading';
 import { CopyArticleLink } from './article-actions';
 import { ArticleCard } from './article-card';
+import { EditorialImage } from './editorial-image';
 
 function FeaturedImage({article,cover=false}:{article:Article;cover?:boolean}){
   const image=article.image;
   if(!image)return null;
-  return <figure className={cover?'document-cover':'article-hero'}>
-    <img src={image.url} alt={westernDigits(image.alt)} width={image.width||undefined} height={image.height||undefined} loading="eager" decoding="async"/>
+  return <figure className={(cover?'document-cover':'article-hero')+' editorial-media reading-media'}>
+    <EditorialImage image={image} articleId={article.id} reading eager/>
   </figure>;
 }
 
@@ -61,7 +62,7 @@ export function ArticleView({article,related}:{article:Article;related:Article[]
         </div>
       </header>
       {hasDocuments?<div className="document-layout">
-        <aside className="article-resources" aria-label="الغلاف والوثائق">
+        <aside className="article-resources" aria-label="الصورة والوثائق">
           <FeaturedImage article={article} cover/>
           <Documents article={article}/>
         </aside>

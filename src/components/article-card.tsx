@@ -4,6 +4,7 @@ import { westernDigits } from '@/lib/format';
 import { categoryIdFor, categoryLabelFor, summaryForCard } from '@/lib/editorial-products';
 import { categoryTone } from '@/lib/editorial-identity';
 import { CategoryPill, DatePill } from './article-meta';
+import { EditorialImage } from './editorial-image';
 
 export const isStudy = (article: Article) =>
   article.categoryIds.some((id) => [10, 15].includes(id));
@@ -37,27 +38,15 @@ export function ArticleCard({
   const category = primaryCategoryLabel(article, preferredCategoryIds);
   const tone = categoryTone(categoryIdFor(article.categoryIds, preferredCategoryIds));
 
-  // Preserve full aspect ratio without cropping for study covers or portrait images.
-  const isPortrait = Boolean(image?.width && image?.height && image.height > image.width);
-  const preserveAspect = isPortrait || isStudy(article);
-
   const visual =
     !isTextOnly && image ? (
       <Link
-        className={`card-media${preserveAspect ? ' preserve-cover' : ''}`}
+        className="card-media editorial-media"
         href={article.path}
         tabIndex={-1}
         aria-hidden="true"
       >
-        <img
-          className={`card-image${preserveAspect ? ' research' : ''}`}
-          src={image.cardUrl}
-          alt={westernDigits(image.alt)}
-          loading={variant === 'lead' ? 'eager' : 'lazy'}
-          decoding="async"
-          width={image.width || undefined}
-          height={image.height || undefined}
-        />
+        <EditorialImage image={image} articleId={article.id} eager={variant === 'lead'}/>
       </Link>
     ) : null;
 

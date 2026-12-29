@@ -2063,3 +2063,137 @@ input:focus-visible {
   .header-actions { gap: 5px; }
   .header-social { width: 35px; }
 }
+
+/* SAS Editorial Image System V1 — artwork, not a white media panel.
+   Category ink follows the actual article tone. The original image is intact. */
+.card-media.editorial-media {
+  --media-offset: 5px;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 8 / 5;
+  min-width: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.variant-row .card-media.editorial-media {
+  --media-offset: 3px;
+  aspect-ratio: 4 / 3;
+}
+.media-artwork {
+  display: block;
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  max-width: 100%;
+  aspect-ratio: var(--media-ratio);
+}
+.card-media .media-artwork {
+  width: calc(var(--media-fit-wide) * 0.96);
+}
+.variant-row .card-media .media-artwork {
+  width: calc(var(--media-fit-compact) * 0.94);
+}
+.variant-row .card-media.editorial-media:has(:is([data-media-kind="paper"], [data-media-kind="portrait"])) {
+  aspect-ratio: 1;
+}
+.variant-row .card-media :is([data-media-kind="paper"], [data-media-kind="portrait"]) {
+  width: calc(var(--media-fit-square) * 0.94);
+}
+.card-media .media-artwork::before,
+.reading-media [data-media-kind="paper"]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: 0;
+  transform: translate(calc(-1 * var(--media-offset)), var(--media-offset));
+  background: color-mix(in srgb, var(--article-accent, var(--sas-teal)) 24%, var(--sas-bg));
+  border-radius: 1px 12px 1px 8px;
+}
+.card-media .media-artwork:not([data-media-kind="paper"])::before {
+  /* A small angular registration mark, never a tint over the photograph. */
+  clip-path: polygon(
+    0 52%, var(--media-offset) 52%,
+    var(--media-offset) calc(100% - var(--media-offset)),
+    46% calc(100% - var(--media-offset)), 46% 100%, 0 100%
+  );
+}
+.card-media .media-artwork .card-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  object-fit: contain;
+  padding: 0;
+  background: transparent;
+  border-radius: 2px 10px 2px 6px;
+  transform: none;
+  transition: none;
+}
+.card-media [data-media-kind="paper"]::before,
+.reading-media [data-media-kind="paper"]::before {
+  border-radius: 0;
+  border: 1px solid color-mix(in srgb, var(--article-accent, var(--sas-teal)) 20%, var(--sas-bg));
+}
+.card-media [data-media-kind="paper"] .card-image,
+.reading-media [data-media-kind="paper"] .reading-image {
+  /* Protect every edge of the publication, including logos and typography. */
+  border-radius: 0;
+  outline: 1px solid color-mix(in srgb, var(--article-accent, var(--sas-teal)) 15%, var(--sas-bg));
+  box-shadow: 0 2px 7px #17242012;
+}
+.card-media:hover .media-artwork::before {
+  background: color-mix(in srgb, var(--article-accent, var(--sas-teal)) 36%, var(--sas-bg));
+}
+.variant-row .media-artwork::before,
+.variant-row .card-media .card-image { border-radius: 1px 5px 1px 4px; }
+.variant-row .card-media [data-media-kind="paper"]::before,
+.variant-row .card-media [data-media-kind="paper"] .card-image { border-radius: 0; }
+.reading-media {
+  --media-offset: 5px;
+  display: grid;
+  justify-items: center;
+  padding: 0 6px 7px;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+.reading-media .media-artwork {
+  width: min(100%, var(--media-reading-width));
+}
+.reading-media .reading-image {
+  max-width: 100%;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: contain;
+  margin: 0;
+  border-radius: 0;
+}
+.reading-media [data-media-kind="unknown"] {
+  aspect-ratio: auto;
+}
+.reading-media [data-media-kind="unknown"] .reading-image {
+  height: auto;
+  max-height: 590px;
+  width: auto;
+  margin-inline: auto;
+}
+@media (max-width: 560px) {
+  .editorial-card:not(.variant-row) .card-media.editorial-media {
+    aspect-ratio: auto;
+    padding: 3px 0 8px;
+  }
+  .editorial-card:not(.variant-row) .card-media .media-artwork {
+    width: calc(100% - 10px);
+  }
+  .editorial-card:not(.variant-row) .card-media :is([data-media-kind="paper"], [data-media-kind="portrait"]) {
+    width: min(70%, var(--media-mobile-width));
+  }
+  .reading-media .media-artwork {
+    width: min(100%, var(--media-reading-mobile-width));
+  }
+}
