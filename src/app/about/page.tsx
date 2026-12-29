@@ -7,7 +7,7 @@ import { editorialProducts } from '@/lib/editorial-products';
 export const metadata:Metadata = {title:'عن ساس',description:'منصة ساس للإعلام والدراسات — من الخبر إلى المعرفة',alternates:{canonical:canonical('/about')}};
 export default function AboutPage(){
   return <div className="about-page">
-    <PageHeading title="عن ساس"/>
+    <PageHeading icon="info" title="عن ساس"/>
     <section className="about-intro">
       <img src="/brand/sas-logo.png" width={1283} height={617} alt="شعار ساس" className="about-logo"/>
       <div>

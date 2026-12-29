@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { westernDigits } from '@/lib/format';
 import { categoryPath } from '@/lib/content-pages';
 import type { WpCategory } from '@/lib/wordpress/schema';
 
@@ -9,7 +10,7 @@ export function CategoryNavigation({categories,allHref,activeId,title='تصفح 
     <summary>{title}</summary>
     <div className="archive-cats">
       <Link href={allHref} aria-current={activeId===undefined?'page':undefined}>الكل</Link>
-      {categories.map(category=><Link key={category.id} href={categoryPath(category.slug)} aria-current={activeId===category.id?'page':undefined}>{category.name}</Link>)}
+      {categories.map(category=><Link key={category.id} href={categoryPath(category.slug)} aria-current={activeId===category.id?'page':undefined}>{westernDigits(category.name)}</Link>)}
     </div>
     </details>
   </nav>;

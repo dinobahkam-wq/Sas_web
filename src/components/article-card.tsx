@@ -1,7 +1,9 @@
 import Link from 'next/link';
 import type { Article } from '@/lib/wordpress/normalize';
-import { formatDate } from '@/lib/format';
-import { categoryLabelFor, summaryForCard } from '@/lib/editorial-products';
+import { westernDigits } from '@/lib/format';
+import { categoryIdFor, categoryLabelFor, summaryForCard } from '@/lib/editorial-products';
+import { categoryTone } from '@/lib/editorial-identity';
+import { CategoryPill, DatePill } from './article-meta';
 
 export const isStudy = (article: Article) =>
   article.categoryIds.some((id) => [10, 15].includes(id));
@@ -33,7 +35,7 @@ export function ArticleCard({
   const isRow = variant === 'row' || variant === 'compact';
   const isTextOnly = variant === 'text';
   const category = primaryCategoryLabel(article, preferredCategoryIds);
-  const dateText = formatDate(article.publishedAt);
+  const tone = categoryTone(categoryIdFor(article.categoryIds, preferredCategoryIds));
 
   // Preserve full aspect ratio without cropping for study covers or portrait images.
   const isPortrait = Boolean(image?.width && image?.height && image.height > image.width);
@@ -50,7 +52,7 @@ export function ArticleCard({
         <img
           className={`card-image${preserveAspect ? ' research' : ''}`}
           src={image.cardUrl}
-          alt={image.alt}
+          alt={westernDigits(image.alt)}
           loading={variant === 'lead' ? 'eager' : 'lazy'}
           decoding="async"
           width={image.width || undefined}
@@ -61,19 +63,18 @@ export function ArticleCard({
 
   const details = (
     <div className="card-details">
-      {(category || dateText) && (
+      {(category || article.publishedAt) && (
         <div className="card-meta-row">
-          {category && <span className="card-category">{category}</span>}
-          {category && dateText && <span className="meta-dot" aria-hidden="true">·</span>}
-          {dateText && <time dateTime={article.publishedAt || undefined}>{dateText}</time>}
+          <CategoryPill category={category}/>
+          <DatePill publishedAt={article.publishedAt}/>
         </div>
       )}
       <Heading className="card-title">
-        <Link href={article.path}>{article.title}</Link>
+        <Link href={article.path}><span className="title-ink">{westernDigits(article.title)}</span></Link>
       </Heading>
       {showExcerpt && !isRow && variant !== 'news' && article.excerpt && (
         <p className="card-excerpt">
-          {summaryForCard(article.excerpt, 155)}
+          {westernDigits(summaryForCard(article.excerpt, 155))}
         </p>
       )}
     </div>
@@ -88,7 +89,7 @@ export function ArticleCard({
         : 'variant-normal';
 
   return (
-    <article className={`editorial-card ${variantClass}${!visual ? ' no-image' : ''}`}>
+    <article data-editorial-tone={tone} className={`editorial-card ${variantClass}${!visual ? ' no-image' : ''}`}>
       {isRow ? (
         <>
           {details}

@@ -127,10 +127,14 @@ const CATEGORY_LABELS: Record<number, string> = {
   22: 'مكتبة الفيديو', 23: 'مكتبة الصور', 24: 'جلسات حوارية', 25: 'إنفوجرافيك',
 };
 
-export function categoryLabelFor(categoryIds: readonly number[], preferredIds: readonly number[] = []): string | null {
+export function categoryIdFor(categoryIds: readonly number[], preferredIds: readonly number[] = []): number | null {
   const preferred = preferredIds.find(id => categoryIds.includes(id) && CATEGORY_LABELS[id]);
-  const id = preferred ?? categoryIds.find(id => CATEGORY_LABELS[id]);
-  return id === undefined ? null : CATEGORY_LABELS[id];
+  return preferred ?? categoryIds.find(id => CATEGORY_LABELS[id]) ?? null;
+}
+
+export function categoryLabelFor(categoryIds: readonly number[], preferredIds: readonly number[] = []): string | null {
+  const id = categoryIdFor(categoryIds, preferredIds);
+  return id === null ? null : CATEGORY_LABELS[id];
 }
 
 // Summarise existing plain-text excerpts without manufacturing text or cutting a word.

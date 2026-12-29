@@ -1,5 +1,6 @@
 import localFont from 'next/font/local';
 import { RegionalIdentityMap } from './regional-identity-map';
+import { SloganReveal } from './slogan-reveal';
 
 // The original, unmodified headline font from SAS_Platform.
 const sloganFont=localFont({
@@ -22,10 +23,7 @@ export function HomeIdentity(){
     <div className="container home-identity-inner">
       <div className="home-identity-copy">
         <p className="home-identity-name">ساس للإعلام والدراسات</p>
-        <h1 id="home-identity-heading" aria-label={first+' '+second}>
-          <span className="regional-slogan-segment" data-text={first} aria-hidden="true"><span>{first}</span></span>{' '}
-          <span className="regional-slogan-segment regional-slogan-second" data-text={second} aria-hidden="true"><span>{second}</span></span>
-        </h1>
+        <SloganReveal first={first} second={second}/>
       </div>
       <div className="home-identity-graphic"><RegionalIdentityMap/></div>
     </div>

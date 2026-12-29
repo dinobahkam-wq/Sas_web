@@ -5,6 +5,7 @@ import { WordPressError } from '@/lib/wordpress/client';
 import { getSection, archivePath } from '@/lib/sections';
 import { canonical,safePage } from '@/lib/format';
 import { editorialProducts } from '@/lib/editorial-products';
+import { sectionIcon } from '@/lib/editorial-identity';
 import { pageHref } from '@/lib/content-pages';
 import { ArchiveList } from '@/components/archive-list';
 import { PageHeading } from '@/components/page-heading';
@@ -32,7 +33,7 @@ export default async function SectionPage({params,searchParams}:Props){
   const available=categories.filter(category=>category.count>0&&(!config||config.categoryIds.includes(category.id)));
   const product=Object.values(editorialProducts).find(product=>product.active&&product.href===archivePath(section));
   return <div className="inner-page">
-    <PageHeading title={config?.title||'الأرشيف'} description={product?.description}/>
+    <PageHeading icon={sectionIcon(config?.categoryIds,section)} title={config?.title||'الأرشيف'} description={product?.description}/>
     <CategoryNavigation categories={available} allHref={archivePath(section)}/>
     <ArchiveList result={result} path={archivePath(section)} preferredCategoryIds={config?.categoryIds} textOnly={section==='articles-opinions'}/>
   </div>;

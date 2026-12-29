@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { wordpress } from '@/lib/wordpress/server';
 import { WordPressError } from '@/lib/wordpress/client';
-import { safePage } from '@/lib/format';
+import { safePage, westernDigits } from '@/lib/format';
 import { categoryFilter } from '@/lib/content-pages';
 import { ArchiveList } from '@/components/archive-list';
 import { PageHeading } from '@/components/page-heading';
@@ -21,7 +21,7 @@ export default async function SearchPage({searchParams}:{searchParams:Promise<Se
     if(error instanceof WordPressError&&error.code==='rest_post_invalid_page_number')notFound();throw error;
   }):null;
   return <div className="inner-page">
-    <PageHeading title="البحث في ساس"/>
+    <PageHeading icon="search" title="البحث في ساس"/>
     <form className="archive-search-form" action="/search" role="search">
       <div className="search-input-group">
         <label htmlFor="archive-query">عبارة البحث</label>
@@ -31,12 +31,12 @@ export default async function SearchPage({searchParams}:{searchParams:Promise<Se
         <label htmlFor="archive-category">التصنيف</label>
         <select name="category" id="archive-category" defaultValue={categoryId?String(categoryId):''}>
           <option value="">جميع التصنيفات</option>
-          {cats.map(category=><option value={category.id} key={category.id}>{category.name}</option>)}
+          {cats.map(category=><option value={category.id} key={category.id}>{westernDigits(category.name)}</option>)}
         </select>
       </div>
       <button className="button" type="submit">بحث</button>
     </form>
-    {result?<section aria-label="نتائج البحث"><h2 className="search-results-title">نتائج البحث عن «{query}»</h2>
+    {result?<section aria-label="نتائج البحث"><h2 className="search-results-title">نتائج البحث عن «{westernDigits(query)}»</h2>
       <ArchiveList result={result} path="/search" filters={{q:query,category:categoryId?String(categoryId):undefined}} preferredCategoryIds={categoryId?[categoryId]:[]}/></section>:
       <div className="notice empty-content"><p>{query.length>160?'عبارة البحث أطول من الحد المسموح (160 حرفًا).':'أدخل عبارة البحث واختر التصنيف إن أردت.'}</p><Link href="/archive">أو تصفح الأرشيف</Link></div>}
   </div>;

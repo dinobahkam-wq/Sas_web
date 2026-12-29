@@ -2,7 +2,7 @@ import { cache } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { wordpress } from '@/lib/wordpress/server';
-import { canonical } from '@/lib/format';
+import { canonical, westernDigits } from '@/lib/format';
 import { relatedCategory,relatedItems } from '@/lib/content-pages';
 import { ArticleView } from '@/components/article-view';
 
@@ -17,10 +17,10 @@ const getArticle=cache(async (id:string)=>{
 export async function generateMetadata({params}:Props):Promise<Metadata>{
   const article=await getArticle((await params).id);
   return {
-    title:article.title,
-    description:article.excerpt||undefined,
+    title:westernDigits(article.title),
+    description:westernDigits(article.excerpt)||undefined,
     alternates:{canonical:canonical(article.path)},
-    openGraph:{type:'article',title:article.title,description:article.excerpt||undefined,url:canonical(article.path),publishedTime:article.publishedAt||undefined,modifiedTime:article.modifiedAt||undefined,images:article.image?[{url:article.image.url,alt:article.image.alt}]:undefined}
+    openGraph:{type:'article',title:westernDigits(article.title),description:westernDigits(article.excerpt)||undefined,url:canonical(article.path),publishedTime:article.publishedAt||undefined,modifiedTime:article.modifiedAt||undefined,images:article.image?[{url:article.image.url,alt:westernDigits(article.image.alt)}]:undefined}
   };
 }
 

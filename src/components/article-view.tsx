@@ -1,8 +1,11 @@
 import Link from 'next/link';
 import type { Article } from '@/lib/wordpress/normalize';
-import { canonical,formatDate,isIndexable } from '@/lib/format';
+import { canonical,westernDigits,isIndexable } from '@/lib/format';
+import { withWesternHtmlDigits } from '@/lib/display-html';
+import { categoryTone } from '@/lib/editorial-identity';
+import { CategoryPill, DatePill } from './article-meta';
 import { articlePresentation,sectionForArticle } from '@/lib/content-pages';
-import { categoryLabelFor } from '@/lib/editorial-products';
+import { categoryIdFor, categoryLabelFor } from '@/lib/editorial-products';
 import { Breadcrumbs } from './page-heading';
 import { CopyArticleLink } from './article-actions';
 import { ArticleCard } from './article-card';
@@ -11,7 +14,7 @@ function FeaturedImage({article,cover=false}:{article:Article;cover?:boolean}){
   const image=article.image;
   if(!image)return null;
   return <figure className={cover?'document-cover':'article-hero'}>
-    <img src={image.url} alt={image.alt} width={image.width||undefined} height={image.height||undefined} loading="eager" decoding="async"/>
+    <img src={image.url} alt={westernDigits(image.alt)} width={image.width||undefined} height={image.height||undefined} loading="eager" decoding="async"/>
   </figure>;
 }
 
@@ -22,7 +25,7 @@ function Documents({article}:{article:Article}){
     <ul>{article.documents.map(doc=><li key={doc.url}>
       <a className="document-action" href={doc.url} target="_blank" rel="noopener noreferrer">
         <span className="file-type" dir="ltr">PDF</span>
-        <span className="document-label">{doc.label}</span>
+        <span className="document-label">{westernDigits(doc.label)}</span>
         <span className="sr-only"> (يفتح في نافذة جديدة)</span>
         <span aria-hidden="true">↗</span>
       </a>
@@ -31,26 +34,28 @@ function Documents({article}:{article:Article}){
 }
 
 function ArticleBody({article}:{article:Article}){
-  return article.bodyHtml?<div className="article-body" dangerouslySetInnerHTML={{__html:article.bodyHtml}}/>:<p className="notice">لا يوجد نص منشور لهذه المادة.</p>;
+  return article.bodyHtml?<div className="article-body" dangerouslySetInnerHTML={{__html:withWesternHtmlDigits(article.bodyHtml)}}/>:<p className="notice">لا يوجد نص منشور لهذه المادة.</p>;
 }
 
 export function ArticleView({article,related}:{article:Article;related:Article[]}){
   const section=sectionForArticle(article.categoryIds);
   const category=categoryLabelFor(article.categoryIds,section?.categoryIds);
   const hasDocuments=articlePresentation(article)==='document';
-  const published=formatDate(article.publishedAt);
+  const tone=categoryTone(categoryIdFor(article.categoryIds,section?.categoryIds));
   // During local review, share the actual public WordPress permalink, not localhost.
   const shareUrl=isIndexable()?canonical(article.path):(article.originalLink||canonical(article.path));
   return <div className={'article-page'+(hasDocuments?' document-page':'')}>
-    <article className="article-shell">
+    <article className="article-shell" data-editorial-tone={tone}>
       <Breadcrumbs parents={section?[{label:section.title,href:'/'+section.slug}]:[]} current="المادة"/>
       <header className="article-heading">
-        {category&&<div className="article-kicker">{section?<Link href={'/'+section.slug}>{category}</Link>:category}</div>}
-        <h1 className="page-title article-title">{article.title}</h1>
+        <div className="article-kicker card-meta-row">
+          {category&&<>{section?<Link href={'/'+section.slug}><CategoryPill category={category}/></Link>:<CategoryPill category={category}/>}</>}
+          <DatePill publishedAt={article.publishedAt}/>
+        </div>
+        <h1 className="page-title article-title"><span className="title-ink">{westernDigits(article.title)}</span></h1>
         <div className="article-toolbar">
           <div className="article-meta">
-            {published&&<time dateTime={article.publishedAt||undefined}>{published}</time>}
-            {article.publisher&&<span>نُشرت بواسطة: {article.publisher}</span>}
+            {article.publisher&&<span>نُشرت بواسطة: {westernDigits(article.publisher)}</span>}
           </div>
           <CopyArticleLink url={shareUrl}/>
         </div>

@@ -1,5 +1,6 @@
 import { wordpress } from '@/lib/wordpress/server';
 import { editorialProducts } from '@/lib/editorial-products';
+import { productIcons } from '@/lib/editorial-identity';
 import { planHomePortal, portalKeys, type PortalKey } from '@/lib/home-portal';
 import { ArticleCard } from '@/components/article-card';
 import { HomeIdentity } from '@/components/home-identity';
@@ -14,7 +15,7 @@ function HomeSection({section}:{section:PortalSection}){
   const variant = key==='study-report'?'normal':key==='opinion'?'text':key==='news'?'news':'row';
   const grid = key==='study-report'?'reports-grid':key==='opinion'?'opinions-grid':key==='news'?'news-grid':'rail-stack';
   return <section className={`portal-section portal-section--${key}`} aria-labelledby={id}>
-    <SectionHeader id={id} title={spec.title} moreHref={spec.href} moreLabel="عرض الكل"/>
+    <SectionHeader icon={productIcons[key]} id={id} title={spec.title} moreHref={spec.href} moreLabel="عرض الكل"/>
     <div className={grid}>
       {items.map(article=><ArticleCard key={article.id} article={article} variant={variant}
         showExcerpt={key==='study-report'||key==='opinion'} preferredCategoryIds={spec.categoryIds}/>)}
@@ -32,7 +33,7 @@ export default async function Home() {
     <HomeIdentity/>
     <div className="container portal-content">
       {spotlight.length>0&&<section className="portal-spotlight" aria-labelledby="home-spotlight">
-        <SectionHeader id="home-spotlight" title="مختارات ساس" moreHref="/archive" moreLabel="جميع المواد" accent="gold"/>
+        <SectionHeader icon="spotlight" id="home-spotlight" title="مختارات ساس" moreHref="/archive" moreLabel="جميع المواد" accent="gold"/>
         <div className="portal-spotlight-grid">
           {spotlight.map(({key,article})=><ArticleCard key={article.id} article={article} variant="row"
             showExcerpt={false} preferredCategoryIds={editorialProducts[key].categoryIds}/>)}

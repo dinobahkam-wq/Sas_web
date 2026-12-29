@@ -3,16 +3,18 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { EditorialIcon, type EditorialIconName } from './editorial-icon';
+import { sasFacebookUrl } from '@/lib/editorial-identity';
 
-const headerLinks = [
-  { href: '/', label: 'الرئيسية' },
-  { href: '/reports', label: 'الدراسات والتقارير' },
-  { href: '/political-analysis', label: 'التحليلات' },
-  { href: '/economical-readings', label: 'قراءات اقتصادية' },
-  { href: '/articles-opinions', label: 'المقالات والرأي' },
-  { href: '/international-press', label: 'الصحافة الدولية' },
-  { href: '/news', label: 'الأخبار' },
-  { href: '/archive', label: 'الأرشيف' },
+const headerLinks: {href:string;label:string;icon:EditorialIconName}[] = [
+  { href: '/', icon: 'home', label: 'الرئيسية' },
+  { href: '/reports', icon: 'research', label: 'الدراسات والتقارير' },
+  { href: '/political-analysis', icon: 'politics', label: 'التحليلات' },
+  { href: '/economical-readings', icon: 'economy', label: 'قراءات اقتصادية' },
+  { href: '/articles-opinions', icon: 'opinion', label: 'المقالات والرأي' },
+  { href: '/international-press', icon: 'globe', label: 'الصحافة الدولية' },
+  { href: '/news', icon: 'news', label: 'الأخبار' },
+  { href: '/archive', icon: 'archive', label: 'الأرشيف' },
 ];
 
 export function SiteHeader() {
@@ -50,7 +52,7 @@ export function SiteHeader() {
               maxLength={160}
               required
             />
-            <button type="submit">بحث</button>
+            <button type="submit"><EditorialIcon name="search"/>بحث</button>
           </form>
 
           <button
@@ -60,8 +62,12 @@ export function SiteHeader() {
             aria-controls="mobile-nav-drawer"
             onClick={() => setMenuOpen((prev) => !prev)}
           >
+            <EditorialIcon name={menuOpen?'close':'menu-search'}/>
             {menuOpen ? 'إغلاق' : 'القائمة والبحث'}
           </button>
+          <a className="header-social" href={sasFacebookUrl} target="_blank" rel="noopener noreferrer" aria-label="منصة ساس على فيسبوك (يفتح في نافذة جديدة)">
+            <EditorialIcon name="facebook"/>
+          </a>
         </div>
       </div>
 
@@ -75,7 +81,7 @@ export function SiteHeader() {
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
               >
-                {item.label}
+                <EditorialIcon name={item.icon}/><span>{item.label}</span>
               </Link>
             );
           })}
@@ -97,7 +103,7 @@ export function SiteHeader() {
               required
               style={{ flex: 1 }}
             />
-            <button type="submit">بحث</button>
+            <button type="submit"><EditorialIcon name="search"/>بحث</button>
           </form>
 
           <nav aria-label="قائمة الهاتف" className="mobile-nav-links">
@@ -110,7 +116,7 @@ export function SiteHeader() {
                   aria-current={active ? 'page' : undefined}
                   onClick={() => setMenuOpen(false)}
                 >
-                  {item.label}
+                  <EditorialIcon name={item.icon}/><span>{item.label}</span>
                 </Link>
               );
             })}

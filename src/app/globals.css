@@ -1706,9 +1706,9 @@ input:focus-visible {
 
 /* Stroke-first, right-to-left phrase reveal from the old SAS homepage.
    Each entire shaped Arabic phrase remains joined; no per-letter spans,
-   fading images, script dependency, or looping. */
+   fading images or loops. The tiny observer replays only after a full exit. */
 @media (prefers-reduced-motion: no-preference) {
-  .regional-slogan-segment::before {
+  [data-reveal="active"] .regional-slogan-segment::before {
     content: attr(data-text);
     position: absolute;
     inset: 0;
@@ -1718,12 +1718,12 @@ input:focus-visible {
     clip-path: inset(-.18em 0 -.18em 100%);
     animation: regionalSloganTrace 1.08s cubic-bezier(.22,.7,.25,1) both;
   }
-  .regional-slogan-segment > span {
+  [data-reveal="active"] .regional-slogan-segment > span {
     clip-path: inset(-.18em 0 -.18em 100%);
     animation: regionalSloganFill .9s cubic-bezier(.18,.8,.28,1) .58s both;
   }
-  .regional-slogan-second::before { animation-delay: .40s; }
-  .regional-slogan-second > span { animation-delay: .98s; }
+  [data-reveal="active"] .regional-slogan-second::before { animation-delay: .40s; }
+  [data-reveal="active"] .regional-slogan-second > span { animation-delay: .98s; }
 }
 @keyframes regionalSloganTrace {
   0% { clip-path: inset(-.18em 0 -.18em 100%); }
@@ -1734,8 +1734,8 @@ input:focus-visible {
   100% { clip-path: inset(-.18em 0 -.18em 0); }
 }
 @media print {
-  .regional-slogan-segment::before { display: none; }
-  .regional-slogan-segment > span { clip-path: none; animation: none; }
+  [data-reveal="active"] .regional-slogan-segment::before { display: none; }
+  [data-reveal="active"] .regional-slogan-segment > span { clip-path: none; animation: none; }
 }
 
 .portal-content { padding-block-start: 20px; }
@@ -1878,4 +1878,188 @@ input:focus-visible {
   .portal-section { padding-block-start: 17px; }
   .portal-spotlight .section-header, .portal-section .section-header { margin-bottom: 18px; }
   .portal-spotlight-grid .card-title { font-size: 16px; line-height: 1.58; }
+}
+
+/* SAS Editorial Detail V3.2 — shared, text-local editorial styling.
+   No dependency, no new editorial category, and no new navigation block. */
+.editorial-icon {
+  display: inline-block;
+  width: 1.1em;
+  height: 1.1em;
+  flex: 0 0 auto;
+  vertical-align: -.14em;
+}
+.header-actions .editorial-icon, .mobile-nav-links .editorial-icon {
+  width: 18px;
+  height: 18px;
+}
+.header-social {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  min-height: 42px;
+  align-self: center;
+  flex-shrink: 0;
+  border: 1px solid var(--sas-line);
+  border-radius: 4px;
+  color: var(--sas-teal-dark);
+  background: var(--sas-bg);
+}
+.header-social .editorial-icon {
+  width: 24px;
+  height: 24px;
+}
+.header-social:hover { background: var(--sas-wash); }
+.search-form button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.search-form button .editorial-icon { width: 15px; height: 15px; }
+.nav-list { gap: clamp(12px, 1.5vw, 24px); }
+.nav-list a, .mobile-nav-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.nav-list a .editorial-icon, .mobile-nav-links a .editorial-icon {
+  color: var(--sas-teal-dark);
+}
+@media (min-width: 861px) and (max-width: 1100px) {
+  .nav-list { font-size: 13px; gap: 12px; }
+  .nav-list a { gap: 4px; }
+  .nav-list a .editorial-icon { width: 13px; height: 13px; }
+}
+
+/* Icons follow the previously approved section color, without badges or new text. */
+.section-heading-text, .inner-heading .page-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+.section-heading-text > .editorial-icon, .inner-heading .page-title > .editorial-icon {
+  color: var(--section-ink, var(--sas-teal-dark));
+  align-self: center;
+  width: .88em;
+  height: .88em;
+}
+.section-heading-text > span, .inner-heading .page-title > span { min-width: 0; }
+.section-more {
+  background: color-mix(in srgb, var(--section-ink, var(--sas-teal)) 5%, var(--sas-bg));
+  border: 1px solid color-mix(in srgb, var(--section-ink, var(--sas-teal)) 10%, transparent);
+  padding: 5px 9px;
+  border-radius: 3px;
+  line-height: 1.35;
+  font-weight: 500;
+}
+.section-more .editorial-icon { width: 13px; height: 13px; }
+.section-more:hover {
+  background: color-mix(in srgb, var(--section-ink, var(--sas-teal)) 11%, var(--sas-bg));
+  text-decoration: none;
+}
+
+/* These tokens are tied to the selected actual WordPress category, not inherited
+   from the grid. In a mixed spotlight each title retains its own tone. */
+[data-editorial-tone] { --article-accent: #65716D; }
+[data-editorial-tone="study-report"] { --article-accent: #347D73; }
+[data-editorial-tone="political-analysis"] { --article-accent: #536B81; }
+[data-editorial-tone="economic-reading"] { --article-accent: #65774A; }
+[data-editorial-tone="opinion"] { --article-accent: #89667B; }
+[data-editorial-tone="international-press"] { --article-accent: #657E9B; }
+[data-editorial-tone="news"] { --article-accent: #A16E55; }
+.card-meta-row {
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px 6px;
+  margin-block-end: 8px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.category-pill, .date-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid transparent;
+  border-radius: 20px;
+  padding: 3px 7px;
+  font-size: inherit;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.category-pill {
+  color: color-mix(in srgb, var(--article-accent, var(--sas-teal)) 58%, var(--sas-ink));
+  border-color: color-mix(in srgb, var(--article-accent, var(--sas-teal)) 17%, transparent);
+  background: color-mix(in srgb, var(--article-accent, var(--sas-teal)) 9%, var(--sas-bg));
+  overflow-wrap: anywhere;
+}
+.date-pill {
+  white-space: nowrap;
+  margin-inline-start: auto;
+  color: var(--sas-muted);
+  border-color: var(--sas-line-soft);
+  background: color-mix(in srgb, var(--sas-muted) 4%, var(--sas-bg));
+  font-variant-numeric: tabular-nums;
+}
+.date-pill .editorial-icon { width: 13px; height: 13px; }
+.card-title, .article-title {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+/* Inline cloned fragments follow the exact text of each wrapped line,
+   rather than painting the heading box or the entire row. */
+.title-ink {
+  display: inline;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding: 1px 3px 2px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--article-accent, var(--sas-teal)) 10%, transparent);
+}
+.card-title a:hover .title-ink {
+  background: color-mix(in srgb, var(--article-accent, var(--sas-teal)) 17%, transparent);
+}
+.card-excerpt {
+  margin-block-start: 5px;
+  font-weight: 400;
+}
+.card-details { min-width: 0; }
+.editorial-card { gap: 12px; }
+.card-media {
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--sas-line-soft);
+  border-radius: 2px;
+}
+.variant-row .card-media { aspect-ratio: 4 / 3; }
+.card-media .card-image {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+.article-kicker.card-meta-row { font-size: 14px; margin-block-end: 14px; }
+.article-kicker > a { display: inline-flex; }
+.article-title .title-ink { padding-inline: 4px; }
+@media (max-width: 560px) {
+  .masthead { gap: 10px; }
+  .header-actions { gap: 7px; }
+  .header-social { width: 40px; min-height: 42px; }
+  .mobile-menu-btn { min-height: 42px; padding-inline: 9px; }
+  .section-heading-text { gap: 5px; font-size: clamp(17px,5.2vw,23px); }
+  .portal-content .section-header .section-title-group { padding-inline: 6px 10px; }
+  .section-header { gap: 8px; }
+  .section-more { padding-inline: 5px; font-size: 12px; }
+  .section-more .editorial-icon { width: 11px; height: 11px; }
+  .variant-row .card-meta-row { font-size: 11px; }
+  .variant-row .category-pill, .variant-row .date-pill { padding-inline: 5px; }
+  .variant-row .date-pill .editorial-icon { width: 12px; height: 12px; }
+}
+@media (max-width: 350px) {
+  .brand-logo { width: 86px; }
+  .mobile-menu-btn { padding-inline: 7px; font-size: 12px; gap: 4px; }
+  .header-actions { gap: 5px; }
+  .header-social { width: 35px; }
 }

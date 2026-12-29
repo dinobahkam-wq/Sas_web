@@ -43,6 +43,19 @@ test('homepage is a regional editorial portal with real distinct sections, origi
   assert.ok(ids.every(link=>/^\/post\/\d+$/.test(link)));
   assert.equal($('#mobile-nav-drawer').length,1);
   assert.equal($('.mobile-menu-btn').text(),'القائمة والبحث');
+  assert.equal($('.mobile-menu-btn svg').length,1);
+  assert.equal($('.header-social').attr('href'),'https://www.facebook.com/share/1Ef2xXRhoG/');
+  assert.equal($('.section-heading-text svg').length,$('.section-heading-text').length);
+  assert.equal($('.section-more svg').length,$('.section-more').length);
+  const cards=$('.portal-spotlight-grid article');
+  assert.ok(new Set(cards.map((_,card)=>$(card).attr('data-editorial-tone')).get()).size>=2);
+  assert.equal($('.portal-content .card-title .title-ink').length,$('.portal-content .card-title').length);
+  assert.ok($('.portal-content .category-pill').length);
+  assert.ok($('.portal-content .date-pill svg').length);
+  for(const date of $('.date-pill').get()){
+    assert.match($(date).text(),/[0-9]/);
+    assert.doesNotMatch($(date).text(),/[\u0660-\u0669\u06f0-\u06f9]/);
+  }
   assert.match(response.headers.get('X-Robots-Tag')||'',/noindex/);
 });
 
@@ -50,6 +63,8 @@ test('actual study and news render the correct templates and documents on the se
   const {$:study}=await open('/post/5934');
   assert.match(study('h1').text(),/ورقة تقدير موقف/);
   assert.equal(study('.document-layout').length,1);
+  assert.equal(study('.article-heading .category-pill').length,1);
+  assert.equal(study('.article-heading .date-pill svg').length,1);
   assert.match(study('.document-links a').first().attr('href')||'',/^https:\/\/.*\.pdf$/i);
   assert.equal(study('.document-cover img').length,1);
   assert.equal(study('.related-section a[href="/post/5934"]').length,0);
@@ -67,7 +82,10 @@ test('all primary page types and representative legacy archives render Arabic se
       assert.ok($('h1').text().includes(title),path+' title');
       assert.equal($('html').attr('dir'),'rtl',path+' RTL');
       assert.match(response.headers.get('X-Robots-Tag')||'',/noindex/,path);
-      if(path.startsWith('/archive')) assert.ok($('.archive-pagination').length);
+      if(path.startsWith('/archive')) {
+        assert.ok($('.archive-pagination').length);
+        assert.doesNotMatch($('.archive-result-meta,.page-numbers').text(),/[\u0660-\u0669\u06f0-\u06f9]/);
+      }
       console.log('HTTP 200',path);
     }));
   }

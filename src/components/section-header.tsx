@@ -1,7 +1,9 @@
 import Link from 'next/link';
+import { EditorialIcon, type EditorialIconName } from './editorial-icon';
 
 type SectionHeaderProps = {
   id: string;
+  icon: EditorialIconName;
   title: string;
   subtitle?: string;
   moreHref?: string;
@@ -12,6 +14,7 @@ type SectionHeaderProps = {
 
 export function SectionHeader({
   id,
+  icon,
   title,
   subtitle,
   moreHref,
@@ -24,13 +27,13 @@ export function SectionHeader({
     <div className={`section-header${accent === 'gold' ? ' accent-gold' : ''}`}>
       <div className="section-title-group">
         <Heading id={id} className="section-heading-text">
-          {title}
+          <EditorialIcon name={icon}/><span>{title}</span>
         </Heading>
         {subtitle && <p className="section-subtitle">{subtitle}</p>}
       </div>
       {moreHref && (
         <Link className="section-more" href={moreHref}>
-          {moreLabel}
+          {moreLabel}<EditorialIcon name="more"/>
         </Link>
       )}
     </div>
