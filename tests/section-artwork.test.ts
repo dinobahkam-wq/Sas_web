@@ -33,21 +33,23 @@ test('artwork is an explicit homepage-only opt-in and does not add navigation or
   assert.match(header, /loading="lazy" decoding="async"/);
   assert.match(home, /artwork=\{key\}/);
   assert.match(home, /artwork="spotlight"/);
-  assert.match(css, /grid-template-areas: "\. art" "title art" "more art"/);
+  assert.match(css, /grid-template-areas: "\. art" "title art"/);
   assert.match(css, /object-fit: contain/);
   assert.match(css, /@media print/);
   assert.doesNotMatch(css, /@keyframes|animation:|backdrop-filter/);
 });
 
-test('section cards extend the existing section pattern beneath the link and reserve artwork protrusion in flow', () => {
+test('compact section cards have no action row and reserve artwork protrusion in flow', () => {
   const css = readFileSync('src/app/section-artwork.css', 'utf8');
-  assert.match(css, /grid-template-rows: var\(--section-card-lift\) auto auto/);
+  const home = readFileSync('src/app/page.tsx', 'utf8');
+  assert.doesNotMatch(home, /moreHref=|moreLabel=|عرض الكل|جميع المواد/);
+  assert.match(css, /grid-template-rows: var\(--section-card-lift\) auto;/);
   assert.match(css, /overflow: visible/);
   assert.match(css, /:has\(> \.section-header--illustrated\)\s*{[^}]*--section-grain: color-mix\(in srgb, var\(--section-ink, var\(--sas-teal\)\) 7%, transparent\)/s);
   assert.match(css, /\.section-header--illustrated::before\s*{[^}]*inset: var\(--section-card-lift\) 0 0;[^}]*background-image: var\(--section-pattern, none\)/s);
   assert.match(css, /\.section-header--illustrated \.section-title-group::before\s*{\s*content: none;/);
-  assert.match(css, /\.section-header--illustrated \.section-more\s*{[^}]*min-block-size: 44px;[^}]*border-radius: 999px;/s);
-  assert.match(css, /\.section-more \.editorial-icon\s*{[^}]*border-radius: 50%;/s);
+  assert.doesNotMatch(css, /\.section-more|"more art"/);
+  assert.match(css, /\.section-title-group\s*{[^}]*align-self: center;/s);
   assert.match(css, /\.section-header-art\s*{[^}]*align-self: start;/s);
   assert.match(css, /@media \(max-width: 560px\)/);
 });

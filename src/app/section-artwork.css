@@ -1,14 +1,14 @@
-/* SAS Editorial Section Cards V2 — homepage only.
+/* SAS Editorial Section Cards V2.1 — compact homepage headers.
    The first grid row reserves the part of the artwork above the card.
-   Keep the image transparent and the actual navigation in the normal flow. */
+   Navigation stays in the existing site menu; no extra button row. */
 /* Resolve the softer grain where the original pattern token is defined. */
 .portal-content :is(.portal-spotlight, .portal-section):has(> .section-header--illustrated) {
   --section-grain: color-mix(in srgb, var(--section-ink, var(--sas-teal)) 7%, transparent);
 }
 
 .portal-content .section-header--illustrated {
-  --section-art-width: clamp(150px, 15vw, 208px);
-  --section-card-lift: clamp(27px, 2.8vw, 38px);
+  --section-art-width: clamp(128px, 12vw, 164px);
+  --section-card-lift: clamp(25px, 2.3vw, 32px);
   --section-card-padding: 16px;
   --section-card-ink: var(--section-ink, var(--sas-teal));
   position: relative;
@@ -16,19 +16,20 @@
   overflow: visible;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, var(--section-art-width));
-  grid-template-areas: ". art" "title art" "more art";
-  grid-template-rows: var(--section-card-lift) auto auto;
+  grid-template-areas: ". art" "title art";
+  grid-template-rows: var(--section-card-lift) auto;
   align-content: start;
   align-items: center;
   justify-items: start;
-  gap: 6px 16px;
-  padding-block: 0 12px;
+  gap: 0 16px;
+  padding-block: 0 6px;
   padding-inline: var(--section-card-padding);
   border-block-end: 0;
+  margin-block-end: 18px;
 }
 
-/* One uninterrupted paper surface for the title, link and lower artwork.
-   An isolation context keeps the decorative surface behind all three. */
+/* One compact paper surface for the title and lower artwork.
+   The height follows both grid items, including naturally wrapped titles. */
 .portal-content .section-header--illustrated::before {
   content: "";
   position: absolute;
@@ -53,44 +54,13 @@
 .portal-content .section-header--illustrated .section-title-group {
   grid-area: title;
   max-inline-size: 100%;
-  align-self: end;
-  padding: 2px 0 0;
+  align-self: center;
+  padding: 8px 0;
 }
 
 /* Replace, rather than stack, the former title-only pattern. */
 .portal-content .section-header--illustrated .section-title-group::before {
   content: none;
-}
-
-.portal-content .section-header--illustrated .section-more {
-  grid-area: more;
-  align-self: start;
-  justify-self: start;
-  min-block-size: 44px;
-  max-inline-size: 100%;
-  padding-block: 5px;
-  padding-inline: 12px 6px;
-  gap: 8px;
-  border-radius: 999px;
-  border-color: color-mix(in srgb, var(--section-card-ink) 32%, var(--sas-bg));
-  background: color-mix(in srgb, var(--section-card-ink) 6%, var(--sas-bg));
-  color: color-mix(in srgb, var(--section-card-ink) 45%, var(--sas-ink));
-  text-decoration: none;
-}
-
-.portal-content .section-header--illustrated .section-more .editorial-icon {
-  flex: none;
-  inline-size: 24px;
-  block-size: 24px;
-  padding: 5px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--section-card-ink) 15%, var(--sas-bg));
-}
-
-.portal-content .section-header--illustrated .section-more:hover,
-.portal-content .section-header--illustrated .section-more:focus-visible {
-  background: color-mix(in srgb, var(--section-card-ink) 12%, var(--sas-bg));
-  border-color: var(--section-card-ink);
 }
 
 .section-header--illustrated .section-header-art {
@@ -107,16 +77,16 @@
 
 /* Keep enough text space in adjacent editorial columns. */
 .portal-pair .section-header--illustrated {
-  --section-art-width: clamp(116px, 12vw, 168px);
-  --section-card-lift: clamp(24px, 2.4vw, 32px);
+  --section-art-width: clamp(106px, 10vw, 144px);
+  --section-card-lift: clamp(22px, 2.1vw, 28px);
   --section-card-padding: 12px;
   column-gap: 12px;
 }
 
 @media (max-width: 860px) {
   .portal-content .section-header--illustrated {
-    --section-art-width: clamp(120px, 25vw, 168px);
-    --section-card-lift: 28px;
+    --section-art-width: clamp(112px, 23vw, 148px);
+    --section-card-lift: 27px;
     --section-card-padding: 14px;
     column-gap: 12px;
   }
@@ -124,16 +94,14 @@
 
 @media (max-width: 560px) {
   .portal-content .section-header--illustrated {
-    --section-art-width: clamp(96px, 31vw, 132px);
-    --section-card-lift: clamp(22px, 6.4vw, 28px);
+    --section-art-width: clamp(92px, 29vw, 118px);
+    --section-card-lift: clamp(21px, 6vw, 26px);
     --section-card-padding: 10px;
     column-gap: 8px;
-    padding-block-end: 10px;
+    padding-block-end: 6px;
   }
-  .portal-content .section-header--illustrated .section-more {
-    padding-inline: 10px 5px;
-    gap: 6px;
-    font-size: 12px;
+  .portal-content .section-header--illustrated .section-title-group {
+    padding-block: 6px;
   }
 }
 
@@ -149,17 +117,6 @@
     inset-inline-start: 0;
     bottom: -1px;
   }
-  .portal-content .section-header--illustrated .section-more {
-    min-block-size: 0;
-    padding: 0;
-    border: 0;
-    background: none;
-  }
-  .portal-content .section-header--illustrated .section-more .editorial-icon {
-    inline-size: 13px;
-    block-size: 13px;
-    padding: 0;
-    background: none;
-  }
+  .portal-content .section-header--illustrated .section-title-group { padding: 0; }
   .section-header-art { display: none !important; }
 }

@@ -33,8 +33,9 @@ test('homepage is a regional editorial portal with real distinct sections, origi
   assert.equal($('.regional-identity-map').length,1);
   for(const code of ['YEM','SAU','OMN','ARE','SOM'])assert.ok($('.regional-identity-map path[data-country="'+code+'"]').length);
   assert.equal($('.home-identity img,.home-photo-credit,.portal-directory').length,0);
-  for(const link of ['/reports','/political-analysis','/economical-readings','/articles-opinions','/international-press','/news']){
-    assert.ok($('.portal-section a[href="'+link+'"]').length,link);
+  for(const link of ['/reports','/political-analysis','/economical-readings','/articles-opinions','/international-press','/news','/archive']){
+    assert.equal($('.nav-bar a[href="'+link+'"]').length,1,link+' desktop navigation');
+    assert.equal($('#mobile-nav-drawer a[href="'+link+'"]').length,1,link+' mobile navigation');
   }
   assert.ok($('.portal-spotlight-grid article').length>=2);
   const ids=$('.portal-content article .card-title a').map((_,a)=>$(a).attr('href')).get();
@@ -53,7 +54,7 @@ test('homepage is a regional editorial portal with real distinct sections, origi
   assert.equal($('.mobile-menu-btn svg').length,1);
   assert.equal($('.header-social').attr('href'),'https://www.facebook.com/share/1Ef2xXRhoG/');
   assert.equal($('.section-heading-text svg').length,$('.section-heading-text').length);
-  assert.equal($('.section-more svg').length,$('.section-more').length);
+  assert.equal($('.portal-content .section-more').length,0,'no redundant homepage more links');
   const artKeys=['spotlight','study-report','political-analysis','economic-reading','opinion','international-press','news'];
   assert.equal($('.section-header--illustrated').length, artKeys.length);
   assert.equal($('.section-header-art').length, artKeys.length);
@@ -63,7 +64,7 @@ test('homepage is a regional editorial portal with real distinct sections, origi
     const header = art.parent('.section-header--illustrated');
     assert.equal(header.length,1,key+' card');
     assert.equal(header.children('.section-title-group').length,1,key+' title inside card');
-    assert.equal(header.children('a.section-more[href]').length,1,key+' link inside card');
+    assert.equal(header.find('a,button').length,0,key+' decorative heading has no controls');
     assert.equal(art.attr('alt'),'');
     assert.equal(art.attr('aria-hidden'),'true');
     assert.equal(art.attr('loading'),'lazy');
