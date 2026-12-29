@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -26,6 +26,47 @@ export function SiteHeader() {
   const searchButton = useRef<HTMLButtonElement>(null);
   const openedFrom = useRef<'menu'|'search'>('menu');
 
+  const desktopNav = useRef<HTMLDivElement>(null);
+  // Adapt the old SAS pill indicator's geometry only, not its failed header
+  // layout. Physical left coordinates also work inside the existing RTL scroller.
+  useLayoutEffect(() => {
+    const nav = desktopNav.current;
+    if (!nav) return;
+    let disposed = false;
+    const measure = () => {
+      if (disposed) return;
+      const active = nav.querySelector<HTMLElement>('a[aria-current="page"]');
+      if (!active || !nav.clientWidth || !active.offsetWidth) {
+        delete nav.dataset.indicatorReady;
+        return;
+      }
+      nav.style.setProperty('--sas-nav-x', active.offsetLeft + 'px');
+      nav.style.setProperty('--sas-nav-y', (active.offsetTop + active.offsetHeight - 2) + 'px');
+      nav.style.setProperty('--sas-nav-width', active.offsetWidth + 'px');
+      nav.dataset.indicatorReady = 'true';
+    };
+    measure();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    observer?.observe(nav);
+    nav.querySelectorAll('a').forEach(link => observer?.observe(link));
+    window.addEventListener('resize', measure);
+    document.fonts?.ready.then(measure).catch(() => {});
+    return () => {
+      disposed = true;
+      observer?.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [pathname]);
+
+  useEffect(() => { setMenuOpen(false); }, [pathname]);
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 861px)');
+    const closeOnDesktop = () => { if (desktop.matches) setMenuOpen(false); };
+    desktop.addEventListener('change', closeOnDesktop);
+    return () => desktop.removeEventListener('change', closeOnDesktop);
+  }, []);
+
+
   function openSearch() {
     openedFrom.current='search';
     // Reveal and focus in the same user gesture, including touch keyboards.
@@ -33,8 +74,8 @@ export function SiteHeader() {
     searchInput.current?.focus();
   }
   function closeDrawer(restoreFocus=false) {
-    setMenuOpen(false);
     if(restoreFocus)(openedFrom.current==='search'?searchButton:menuButton).current?.focus();
+    setMenuOpen(false);
   }
 
   return (
@@ -42,7 +83,7 @@ export function SiteHeader() {
       if(event.key==='Escape'&&menuOpen){event.preventDefault();closeDrawer(true);}
     }}>
       <div className="container masthead">
-        <Link className="brand-lockup" href="/" aria-label="ساس للإعلام والدراسات، الصفحة الرئيسية">
+        <Link className="brand-lockup" href="/" onClick={() => closeDrawer()} aria-label="ساس للإعلام والدراسات، الصفحة الرئيسية">
           <img
             className="brand-logo"
             src="/brand/sas-logo.png"
@@ -99,7 +140,7 @@ export function SiteHeader() {
       </div>
 
       <nav className="nav-bar" aria-label="القائمة الرئيسية">
-        <div className="container nav-list">
+        <div ref={desktopNav} className="container nav-list">
           {headerLinks.map((item) => {
             const active = pathname === item.href;
             return (
@@ -115,8 +156,9 @@ export function SiteHeader() {
         </div>
       </nav>
 
-      <div id="mobile-nav-drawer" className={`mobile-drawer${menuOpen ? ' open' : ''}`}>
-        <div className="container">
+      <div id="mobile-nav-drawer" className={`mobile-drawer${menuOpen ? ' open' : ''}`}
+        inert={!menuOpen} aria-hidden={!menuOpen}>
+        <div className="mobile-drawer-panel"><div className="container">
           <form className="search-form" action="/search" role="search">
             <label className="sr-only" htmlFor="mobile-site-search">
               البحث في ساس
@@ -149,7 +191,7 @@ export function SiteHeader() {
               );
             })}
           </nav>
-        </div>
+        </div></div>
       </div>
     </header>
   );

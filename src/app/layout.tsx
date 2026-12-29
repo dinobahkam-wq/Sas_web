@@ -1,9 +1,12 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import localFont from 'next/font/local';
 import { isIndexable } from '@/lib/format';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
+import { SasMotion } from '@/components/sas-motion';
 import './globals.css';
+import './motion.css';
 
 // The original brand font binaries are bundled with the application.
 const tajaribTaweel = localFont({
@@ -64,6 +67,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
         </main>
         <SiteFooter />
+        <Suspense fallback={null}><SasMotion /></Suspense>
       </body>
     </html>
   );

@@ -42,6 +42,11 @@ test('homepage is a regional editorial portal with real distinct sections, origi
   assert.equal(new Set(ids).size,ids.length);
   assert.ok(ids.every(link=>/^\/post\/\d+$/.test(link)));
   assert.equal($('#mobile-nav-drawer').length,1);
+  assert.equal($('#mobile-nav-drawer').attr('aria-hidden'),'true');
+  assert.ok($('#mobile-nav-drawer').is('[inert]'));
+  assert.equal($('.editorial-card[data-sas-reveal=card]').length,$('.editorial-card').length);
+  assert.equal($('.section-title-group[data-sas-reveal=heading]').length,$('.section-title-group').length);
+  assert.equal($('.sas-reading-progress').length,0);
   assert.equal($('.mobile-menu-btn').text(),'القائمة');
   assert.equal($('.mobile-search-btn').attr('aria-controls'),'mobile-nav-drawer');
   assert.equal($('.mobile-search-btn').attr('aria-label'),'البحث في ساس');
@@ -78,6 +83,10 @@ test('actual study and news render the correct templates and documents on the se
   const {$:study}=await open('/post/5934');
   assert.match(study('h1').text(),/ورقة تقدير موقف/);
   assert.equal(study('.document-layout').length,1);
+  assert.equal(study('.sas-reading-progress[role=progressbar]').length,1);
+  assert.equal(study('.sas-reading-progress').attr('aria-valuenow'),'0');
+  assert.equal(study('#sas-reading-article').length,1);
+  assert.equal(study('#sas-reading-article .related-section').length,0);
   assert.equal(study('.article-heading .category-pill').length,1);
   assert.equal(study('.article-heading .date-pill svg').length,1);
   assert.match(study('.document-links a').first().attr('href')||'',/^https:\/\/.*\.pdf$/i);
@@ -86,6 +95,7 @@ test('actual study and news render the correct templates and documents on the se
   const {$:news}=await open('/post/5927');
   assert.match(news('h1').text(),/وزير التعليم العالي/);
   assert.equal(news('.document-layout').length,0);
+  assert.equal(news('.sas-reading-progress').length,1);
   assert.equal(news('.article-hero [data-media-kind="photo"] img').length,1);
   assert.equal(news('.article-body .wp-block-post-featured-image').length,0);
 });

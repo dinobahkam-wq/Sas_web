@@ -25,7 +25,7 @@ export function SectionHeader({
   const Heading = as;
   return (
     <div className={`section-header${accent === 'gold' ? ' accent-gold' : ''}`}>
-      <div className="section-title-group">
+      <div className="section-title-group" data-sas-reveal="heading">
         <Heading id={id} className="section-heading-text">
           <EditorialIcon name={icon}/><span>{title}</span>
         </Heading>

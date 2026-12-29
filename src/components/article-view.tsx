@@ -10,6 +10,7 @@ import { Breadcrumbs } from './page-heading';
 import { CopyArticleLink } from './article-actions';
 import { ArticleCard } from './article-card';
 import { EditorialImage } from './editorial-image';
+import { ReadingProgress } from './reading-progress';
 
 function FeaturedImage({article,cover=false}:{article:Article;cover?:boolean}){
   const image=article.image;
@@ -46,7 +47,8 @@ export function ArticleView({article,related}:{article:Article;related:Article[]
   // During local review, share the actual public WordPress permalink, not localhost.
   const shareUrl=isIndexable()?canonical(article.path):(article.originalLink||canonical(article.path));
   return <div className={'article-page'+(hasDocuments?' document-page':'')}>
-    <article className="article-shell" data-editorial-tone={tone}>
+    <ReadingProgress articleId={article.id}/>
+    <article id="sas-reading-article" className="article-shell" data-editorial-tone={tone}>
       <Breadcrumbs parents={section?[{label:section.title,href:'/'+section.slug}]:[]} current="المادة"/>
       <header className="article-heading">
         <div className="article-kicker card-meta-row">
@@ -74,7 +76,7 @@ export function ArticleView({article,related}:{article:Article;related:Article[]
       {section&&<div className="article-back"><Link className="outline-button" href={'/'+section.slug}>المزيد في {section.title}</Link></div>}
     </article>
     {related.length>0&&<section className="related-section" aria-labelledby="related-title">
-      <h2 id="related-title">مواد أخرى من القسم</h2>
+      <h2 id="related-title" data-sas-reveal="heading">مواد أخرى من القسم</h2>
       <div className="card-grid">{related.map(item=><ArticleCard key={item.id} article={item} headingLevel="h3" showExcerpt={false} preferredCategoryIds={section?.categoryIds}/>)}</div>
     </section>}
   </div>;

@@ -85,7 +85,7 @@ export function ArticleCard({
         : 'variant-normal';
 
   return (
-    <article data-editorial-tone={tone} className={`editorial-card ${variantClass} layout-${variant}${!visual ? ' no-image' : ''}`}>
+    <article data-sas-reveal="card" data-editorial-tone={tone} className={`editorial-card ${variantClass} layout-${variant}${!visual ? ' no-image' : ''}`}>
       {isRow ? (
         <>
           {details}
