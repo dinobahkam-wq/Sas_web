@@ -26,10 +26,27 @@ const paths = [
   ['/about','عن ساس']
 ] as const;
 
-test('homepage uses approved label and the real published study',async()=>{
+test('homepage is a photographic editorial portal with real distinct sections, source credit and no duplicate articles',async()=>{
   const {$,response}=await open('/');
-  assert.equal($('h1').text().trim(),'الرئيسية');
-  assert.ok($('a[href="/post/5934"]').length || $('.lead-study-title a[href^="/post/"]').length);
+  assert.equal($('h1').text().trim(),'من الخبر إلى المعرفة');
+  assert.equal($('.home-identity').length,1);
+  assert.equal($('.home-identity img').attr('src'),'/brand/photography/shibam-1999.jpg');
+  assert.ok($('.home-photo-credit a[href*="creativecommons.org/licenses/by-sa/3.0"]').length);
+  const photo=await fetch(new URL($('.home-identity img').attr('src')!,base));
+  assert.equal(photo.status,200);
+  assert.equal(createHash('sha256').update(Buffer.from(await photo.arrayBuffer())).digest('hex'),'69b409803cc347389a30ec7fed646a999b039cc4b105fd84f2165f79edfe4e58');
+  const links=$('.portal-directory a').map((_,a)=>$(a).attr('href')).get();
+  assert.ok(links.includes('/reports'));
+  assert.ok(links.includes('/economical-readings'));
+  assert.ok(links.includes('/articles-opinions'));
+  assert.ok(links.includes('/news'));
+  assert.ok($('.portal-spotlight-grid article').length>=2);
+  const ids=$('.portal-content article .card-title a').map((_,a)=>$(a).attr('href')).get();
+  assert.ok(ids.length>=10);
+  assert.equal(new Set(ids).size,ids.length);
+  assert.ok(ids.every(link=>/^\/post\/\d+$/.test(link)));
+  assert.equal($('#mobile-nav-drawer').length,1);
+  assert.equal($('.mobile-menu-btn').text(),'القائمة والبحث');
   assert.match(response.headers.get('X-Robots-Tag')||'',/noindex/);
 });
 

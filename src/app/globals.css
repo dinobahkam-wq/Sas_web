@@ -1595,3 +1595,213 @@ input:focus-visible {
     padding-inline: 5px;
   }
 }
+
+/* Homepage portal V2 experiment. The header, drawer and internal pages are unchanged. */
+.main:has(> .home-portal) {
+  max-width: none;
+  padding-inline: 0;
+  padding-block-start: 0;
+}
+
+.home-identity {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: clamp(290px, 26vw, 390px);
+  background: var(--sas-bg);
+  display: grid;
+  align-items: center;
+}
+
+.home-identity-photo {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.home-identity-photo img {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: 79%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 53%;
+}
+
+.home-identity-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to left, var(--sas-bg) 0%, var(--sas-bg) 20%, rgba(250,249,244,.96) 30%, rgba(250,249,244,.72) 42%, rgba(250,249,244,.12) 60%, transparent 76%),
+    linear-gradient(to top, var(--sas-bg) 0%, rgba(250,249,244,.62) 5%, transparent 22%);
+}
+
+.home-identity-inner {
+  position: relative;
+  width: 100%;
+  padding-block: 40px 64px;
+}
+
+.home-identity-name {
+  color: var(--sas-teal-dark);
+  font-family: var(--sas-font-sans);
+  font-size: clamp(14px, 1.45vw, 19px);
+  font-weight: 700;
+  margin: 0 0 5px;
+}
+
+#home-identity-heading {
+  font-family: var(--sas-font-display);
+  color: var(--sas-ink);
+  max-width: min(460px, 47%);
+  font-weight: 700;
+  font-size: clamp(39px, 4.3vw, 65px);
+  line-height: 1.4;
+  margin: 0;
+}
+
+.home-photo-credit {
+  position: absolute;
+  z-index: 1;
+  inset-inline-end: max(18px, calc((100% - 1184px) / 2));
+  inset-block-end: 0;
+  max-width: calc(100% - 36px);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--sas-muted);
+  background: var(--sas-bg);
+  padding: 3px 6px;
+  pointer-events: auto;
+}
+
+.home-photo-credit a:hover, .home-photo-credit a:focus-visible { text-decoration: underline; }
+
+.portal-content { padding-block-start: 22px; }
+
+.portal-directory {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  border-block: 1px solid var(--sas-line);
+  margin-block-end: 36px;
+  align-items: stretch;
+}
+
+.portal-directory a {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  text-align: center;
+  padding: 12px 6px;
+  color: var(--sas-teal-dark);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.portal-directory a + a { border-inline-start: 1px solid var(--sas-line-soft); }
+.portal-directory a:hover { background: var(--sas-wash); }
+
+.portal-spotlight, .portal-section, .portal-pair {
+  margin-block-end: 42px;
+}
+
+.portal-spotlight-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.portal-spotlight-grid > * + * {
+  border-inline-start: 1px solid var(--sas-line-soft);
+  padding-inline-start: 18px;
+}
+
+.portal-spotlight-grid .editorial-card.variant-row {
+  grid-template-columns: minmax(0, 1fr) 92px;
+}
+.portal-spotlight-grid .editorial-card.variant-row.no-image { grid-template-columns: 1fr; }
+
+.portal-section {
+  border-block-start: 1px solid var(--sas-line);
+  padding-block-start: 24px;
+  min-width: 0;
+}
+
+.portal-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 32px;
+}
+.portal-pair:empty { display: none; }
+.portal-pair:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
+.portal-pair .portal-section { margin: 0; }
+.portal-pair .portal-section + .portal-section {
+  border-inline-start: 1px solid var(--sas-line-soft);
+  padding-inline-start: 28px;
+}
+.portal-pair .rail-stack { display: flex; }
+.portal-pair .rail-stack > * + * { border-block-start: 1px solid var(--sas-line-soft); padding-block-start: 14px; }
+.portal-pair .opinions-grid { grid-template-columns: 1fr; gap: 14px; }
+.portal-section--news { margin-block-end: 0; }
+
+@media (max-width: 1024px) {
+  .portal-directory { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .portal-directory a:nth-child(3n + 1) { border-inline-start: 0; }
+  .portal-directory a:nth-child(n + 4) { border-block-start: 1px solid var(--sas-line-soft); }
+  .portal-spotlight-grid { gap: 14px; }
+  .portal-spotlight-grid > * + * { padding-inline-start: 14px; }
+}
+
+@media (max-width: 860px) {
+  .home-identity { min-height: 275px; }
+  .home-identity-inner { padding-block: 28px 50px; }
+  #home-identity-heading { max-width: 52%; font-size: clamp(32px, 5vw, 44px); }
+  .portal-pair { grid-template-columns: 1fr; gap: 30px; }
+  .portal-pair .portal-section + .portal-section { border-inline-start: 0; padding-inline-start: 0; }
+  .portal-spotlight-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .portal-spotlight-grid > * + * {
+    padding-inline-start: 0;
+    padding-block-start: 14px;
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--sas-line-soft);
+  }
+}
+
+@media (max-width: 560px) {
+  .home-identity {
+    min-height: 252px;
+    align-items: start;
+  }
+  .home-identity-inner { padding-block: 18px 0; }
+  .home-identity-name { font-size: 13px; margin-block-end: 1px; }
+  #home-identity-heading { font-size: clamp(29px, 7.8vw, 36px); max-width: none; line-height: 1.45; }
+  .home-identity-photo img {
+    inset-block-start: auto;
+    inset-block-end: 0;
+    width: 100%;
+    height: 82%;
+    object-position: 50% 55%;
+  }
+  .home-identity-photo::after {
+    background:
+      linear-gradient(to bottom, var(--sas-bg) 0%, var(--sas-bg) 23%, rgba(250,249,244,.82) 33%, rgba(250,249,244,.2) 50%, transparent 66%),
+      linear-gradient(to top, var(--sas-bg) 0%, rgba(250,249,244,.5) 10%, transparent 25%);
+  }
+  .home-photo-credit { font-size: 9.5px; inset-inline-end: 12px; padding: 2px 4px; }
+  .portal-content { padding-block-start: 14px; }
+  .portal-directory { margin-block-end: 26px; }
+  .portal-directory a { font-size: 12.5px; padding: 9px 4px; }
+  .portal-spotlight, .portal-section, .portal-pair { margin-block-end: 30px; }
+  .portal-section { padding-block-start: 17px; }
+  .portal-spotlight .section-header, .portal-section .section-header { margin-bottom: 18px; }
+  .portal-spotlight-grid .card-title { font-size: 16px; line-height: 1.58; }
+}
