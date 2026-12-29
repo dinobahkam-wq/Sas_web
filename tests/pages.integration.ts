@@ -60,6 +60,10 @@ test('homepage is a regional editorial portal with real distinct sections, origi
   for(const key of artKeys){
     const art=$('.section-header-art[data-section-art="'+key+'"]');
     assert.equal(art.length,1,key);
+    const header = art.parent('.section-header--illustrated');
+    assert.equal(header.length,1,key+' card');
+    assert.equal(header.children('.section-title-group').length,1,key+' title inside card');
+    assert.equal(header.children('a.section-more[href]').length,1,key+' link inside card');
     assert.equal(art.attr('alt'),'');
     assert.equal(art.attr('aria-hidden'),'true');
     assert.equal(art.attr('loading'),'lazy');
