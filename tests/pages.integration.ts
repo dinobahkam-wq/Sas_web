@@ -26,20 +26,16 @@ const paths = [
   ['/about','عن ساس']
 ] as const;
 
-test('homepage is a photographic editorial portal with real distinct sections, source credit and no duplicate articles',async()=>{
+test('homepage is a regional editorial portal with real distinct sections, original slogan and no secondary menu',async()=>{
   const {$,response}=await open('/');
-  assert.equal($('h1').text().trim(),'من الخبر إلى المعرفة');
-  assert.equal($('.home-identity').length,1);
-  assert.equal($('.home-identity img').attr('src'),'/brand/photography/shibam-1999.jpg');
-  assert.ok($('.home-photo-credit a[href*="creativecommons.org/licenses/by-sa/3.0"]').length);
-  const photo=await fetch(new URL($('.home-identity img').attr('src')!,base));
-  assert.equal(photo.status,200);
-  assert.equal(createHash('sha256').update(Buffer.from(await photo.arrayBuffer())).digest('hex'),'69b409803cc347389a30ec7fed646a999b039cc4b105fd84f2165f79edfe4e58');
-  const links=$('.portal-directory a').map((_,a)=>$(a).attr('href')).get();
-  assert.ok(links.includes('/reports'));
-  assert.ok(links.includes('/economical-readings'));
-  assert.ok(links.includes('/articles-opinions'));
-  assert.ok(links.includes('/news'));
+  assert.equal($('h1').attr('aria-label'),'مِن الخَبر، إِلى المعرِفَة');
+  assert.equal($('.regional-identity').length,1);
+  assert.equal($('.regional-identity-map').length,1);
+  for(const code of ['YEM','SAU','OMN','ARE','SOM'])assert.ok($('.regional-identity-map path[data-country="'+code+'"]').length);
+  assert.equal($('.home-identity img,.home-photo-credit,.portal-directory').length,0);
+  for(const link of ['/reports','/political-analysis','/economical-readings','/articles-opinions','/international-press','/news']){
+    assert.ok($('.portal-section a[href="'+link+'"]').length,link);
+  }
   assert.ok($('.portal-spotlight-grid article').length>=2);
   const ids=$('.portal-content article .card-title a').map((_,a)=>$(a).attr('href')).get();
   assert.ok(ids.length>=10);
@@ -134,4 +130,22 @@ test('actual brand font binaries are served by the production stylesheets',async
     expected.delete(createHash('sha256').update(binary).digest('hex'));
   }
   assert.equal(expected.size,0,'all ten approved OTF binaries must be served by the app');
+});
+
+test('the homepage loads the exact original Serif Display font locally',async()=>{
+  const {$}=await open('/');
+  const expected=createHash('sha256').update(readFileSync('src/app/fonts/thmanyah-serif-display/thmanyah-serif-display-regular.otf')).digest('hex');
+  let found=false;
+  for(const href of $('link[rel="stylesheet"]').map((_,a)=>$(a).attr('href')).get()){
+    const url=new URL(href,base);
+    const res=await fetch(url);
+    assert.equal(res.status,200);
+    const css=await res.text();
+    for(const match of css.matchAll(/url\(\s*['"]?([^'")]+\.otf(?:\?[^'")]+)?)['"]?\s*\)/g)){
+      const font=await fetch(new URL(match[1],url));
+      assert.equal(font.status,200);
+      if(createHash('sha256').update(Buffer.from(await font.arrayBuffer())).digest('hex')===expected)found=true;
+    }
+  }
+  assert.ok(found,'original Serif Display font must be served by homepage CSS');
 });

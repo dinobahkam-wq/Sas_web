@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { wordpress } from '@/lib/wordpress/server';
 import { editorialProducts } from '@/lib/editorial-products';
 import { planHomePortal, portalKeys, type PortalKey } from '@/lib/home-portal';
@@ -27,14 +26,11 @@ export default async function Home() {
   const entries=await Promise.all(portalKeys.map(async key=>[key,
     (await wordpress.listPosts({categoryIds:editorialProducts[key].categoryIds,perPage:key==='news'?10:6})).items
   ] as const));
-  const {spotlight,sections,directory}=planHomePortal(new Map(entries));
+  const {spotlight,sections}=planHomePortal(new Map(entries));
   const section=(key:PortalKey)=>sections.find(item=>item.key===key)!;
   return <div className="home-portal">
     <HomeIdentity/>
     <div className="container portal-content">
-      {directory.length>0&&<nav className="portal-directory" aria-label="تصفح أقسام ساس">
-        {directory.map(({key,spec})=><Link key={key} href={spec.href!}>{spec.title}</Link>)}
-      </nav>}
       {spotlight.length>0&&<section className="portal-spotlight" aria-labelledby="home-spotlight">
         <SectionHeader id="home-spotlight" title="مختارات ساس" moreHref="/archive" moreLabel="جميع المواد" accent="gold"/>
         <div className="portal-spotlight-grid">

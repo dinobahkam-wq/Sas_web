@@ -1,6 +1,6 @@
 # SAS Web — Homepage Portal V2 (experiment)
 
-**Status:** experimental; requires the owner's visual acceptance before merge or deployment.
+**Status:** rejected by the owner; historical record only. Superseded in the new experimental branch by [Regional Identity V3](HOMEPAGE_REGIONAL_IDENTITY_V3.md). The V2 photographic files remain available on the V2 branch.
 
 **Branch:** `experiment/sas-homepage-portal-v2`, based on `feat/sas-web-editorial-design-v1` at `c0c8f1c3a88b588128c1e35b7a87e4a92091a8f2` (approved editorial pages and typography).
 

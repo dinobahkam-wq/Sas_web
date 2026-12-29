@@ -58,6 +58,5 @@ export function planHomePortal(sources:PortalSources){
   return {
     spotlight,
     sections: portalSections.map(section=>({...section,items:picks.get(section.key)!})),
-    directory: portalSections.filter(({key})=>itemsFor(key).length>0),
   };
 }
