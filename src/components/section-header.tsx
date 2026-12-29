@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { EditorialIcon, type EditorialIconName } from './editorial-icon';
+import { sectionArtwork, sectionArtworkSize, type SectionArtworkKey } from '@/lib/section-artwork';
 
 type SectionHeaderProps = {
   id: string;
@@ -10,6 +11,7 @@ type SectionHeaderProps = {
   moreLabel?: string;
   accent?: 'teal' | 'gold';
   as?: 'h1' | 'h2';
+  artwork?: SectionArtworkKey;
 };
 
 export function SectionHeader({
@@ -21,10 +23,11 @@ export function SectionHeader({
   moreLabel = 'المزيد',
   accent = 'teal',
   as = 'h2',
+  artwork,
 }: SectionHeaderProps) {
   const Heading = as;
   return (
-    <div className={`section-header${accent === 'gold' ? ' accent-gold' : ''}`}>
+    <div className={`section-header${accent === 'gold' ? ' accent-gold' : ''}${artwork ? ' section-header--illustrated' : ''}`}>
       <div className="section-title-group" data-sas-reveal="heading">
         <Heading id={id} className="section-heading-text">
           <EditorialIcon name={icon}/><span>{title}</span>
@@ -35,6 +38,12 @@ export function SectionHeader({
         <Link className="section-more" href={moreHref}>
           {moreLabel}<EditorialIcon name="more"/>
         </Link>
+      )}
+      {artwork && (
+        <img className="section-header-art" data-section-art={artwork}
+          src={sectionArtwork[artwork]} alt="" aria-hidden="true"
+          width={sectionArtworkSize.width} height={sectionArtworkSize.height}
+          loading="lazy" decoding="async"/>
       )}
     </div>
   );

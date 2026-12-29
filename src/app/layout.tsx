@@ -7,6 +7,7 @@ import { SiteFooter } from '@/components/site-footer';
 import { SasMotion } from '@/components/sas-motion';
 import './globals.css';
 import './motion.css';
+import './section-artwork.css';
 
 // The original brand font binaries are bundled with the application.
 const tajaribTaweel = localFont({

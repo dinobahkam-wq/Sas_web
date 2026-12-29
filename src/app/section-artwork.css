@@ -1,0 +1,75 @@
+/* SAS Section Identity V1. The illustrations are independent transparent
+   artwork on the existing paper, never a background panel or news image. */
+.portal-content .section-header--illustrated {
+  --section-art-width: clamp(132px, 14vw, 208px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, var(--section-art-width));
+  grid-template-areas: "title art" "more art";
+  grid-template-rows: auto auto;
+  align-content: center;
+  align-items: center;
+  justify-items: start;
+  gap: 10px 20px;
+  padding-block: 8px 14px;
+  min-block-size: 132px;
+}
+
+.portal-content .section-header--illustrated .section-title-group {
+  grid-area: title;
+  max-inline-size: 100%;
+  align-self: end;
+}
+
+.portal-content .section-header--illustrated .section-more {
+  grid-area: more;
+  align-self: start;
+  justify-self: start;
+}
+
+.section-header--illustrated .section-header-art {
+  grid-area: art;
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  max-block-size: 150px;
+  aspect-ratio: 432 / 320;
+  object-fit: contain;
+  justify-self: end;
+  pointer-events: none;
+}
+
+/* Paired editorial columns should not let their artwork crowd long titles. */
+.portal-pair .section-header--illustrated {
+  --section-art-width: clamp(112px, 12vw, 168px);
+  min-block-size: 130px;
+  column-gap: 14px;
+}
+
+@media (max-width: 860px) {
+  .portal-content .section-header--illustrated {
+    --section-art-width: clamp(92px, 23vw, 150px);
+    min-block-size: 112px;
+    gap: 8px 12px;
+    padding-block: 4px 12px;
+  }
+}
+
+@media (max-width: 560px) {
+  .portal-content .section-header--illustrated {
+    --section-art-width: clamp(76px, 27vw, 112px);
+    min-block-size: 104px;
+    column-gap: 8px;
+  }
+  .section-header--illustrated .section-header-art {
+    max-block-size: 92px;
+  }
+}
+
+@media print {
+  .portal-content .section-header--illustrated {
+    display: flex;
+    min-block-size: 0;
+    padding-block: 0 8px;
+  }
+  .section-header-art { display: none !important; }
+}

@@ -54,6 +54,22 @@ test('homepage is a regional editorial portal with real distinct sections, origi
   assert.equal($('.header-social').attr('href'),'https://www.facebook.com/share/1Ef2xXRhoG/');
   assert.equal($('.section-heading-text svg').length,$('.section-heading-text').length);
   assert.equal($('.section-more svg').length,$('.section-more').length);
+  const artKeys=['spotlight','study-report','political-analysis','economic-reading','opinion','international-press','news'];
+  assert.equal($('.section-header--illustrated').length, artKeys.length);
+  assert.equal($('.section-header-art').length, artKeys.length);
+  for(const key of artKeys){
+    const art=$('.section-header-art[data-section-art="'+key+'"]');
+    assert.equal(art.length,1,key);
+    assert.equal(art.attr('alt'),'');
+    assert.equal(art.attr('aria-hidden'),'true');
+    assert.equal(art.attr('loading'),'lazy');
+    assert.equal(art.attr('width'),'432');
+    assert.equal(art.attr('height'),'320');
+    assert.equal(art.attr('src'),'/brand/section-art/'+key+'.webp');
+    const asset=await fetch(new URL(art.attr('src')!,base));
+    assert.equal(asset.status,200,key+' artwork');
+    assert.match(asset.headers.get('content-type')||'',/image\/webp/);
+  }
   const cards=$('.portal-spotlight-grid article');
   assert.ok(new Set(cards.map((_,card)=>$(card).attr('data-editorial-tone')).get()).size>=2);
   assert.equal($('.portal-content .card-title .title-ink').length,$('.portal-content .card-title').length);
@@ -106,6 +122,7 @@ test('all primary page types and representative legacy archives render Arabic se
       const {$,response}=await open(path);
       assert.ok($('h1').text().includes(title),path+' title');
       assert.equal($('html').attr('dir'),'rtl',path+' RTL');
+      assert.equal($('.section-header-art').length,0,path+' no decorative homepage artwork');
       assert.match(response.headers.get('X-Robots-Tag')||'',/noindex/,path);
       if(path.startsWith('/archive')) {
         assert.ok($('.archive-pagination').length);
