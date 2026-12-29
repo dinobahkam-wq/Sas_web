@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { bounds,countries,project,clipRing,width,height } from '../src/lib/geography/regional-map';
+import { bounds,countries,project,clipRing,clipBoundary,penRibbon,inkOrbit,width,height } from '../src/lib/geography/regional-map';
 import { planHomePortal, type PortalKey, type PortalSources } from '../src/lib/home-portal';
 import type { Article } from '../src/lib/wordpress/normalize';
 
@@ -74,4 +74,36 @@ test('historic slogan uses the original Serif Display font and no photo credit o
     const bytes=readFileSync('src/app/fonts/thmanyah-serif-display/'+file);
     assert.equal(createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),sha);
   }
+});
+
+test('paper map clips only real boundary segments and pen lifts taper to sharp points',()=>{
+  const box:[number,number,number,number]=[0,0,10,10];
+  const traces=clipBoundary([[-3,2],[4,2],[4,7],[-3,7]],box);
+  assert.equal(traces.length,1);
+  assert.deepEqual(traces[0],[[0,2],[4,2],[4,7],[0,7]]);
+  assert.notDeepEqual(traces[0][0],traces[0].at(-1));
+  // On a long, straight boundary the centreline is preserved and both
+  // polygon endpoints converge exactly to the original pen axis.
+  const ribbon=penRibbon([[0,0],[100,0]],4,30);
+  const samples=[...ribbon.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map(([,x,y])=>[+x,+y]);
+  assert.deepEqual(samples[0],[0,0]);
+  assert.deepEqual(samples.at(-1),[0,0]);
+  assert.ok(samples.some(([x,y])=>x>30&&x<70&&Math.abs(y)>1.8));
+  assert.ok(samples.filter(([x])=>x===100).every(([,y])=>y===0));
+  assert.ok(countries.filter(f=>['YEM','SAU','OMN','ARE','SOM'].includes(f.code)).every(f=>f.inkPath&&!/NaN|Infinity/.test(f.inkPath)));
+  assert.equal(inkOrbit([100,100],70,50,0,5,.7,2),inkOrbit([100,100],70,50,0,5,.7,2));
+  const map=readFileSync('src/components/regional-identity-map.tsx','utf8');
+  assert.doesNotMatch(map,/<circle|regional-map-grid|<filter|<mask/);
+  assert.match(map,/inkOrbit/);
+});
+test('paper identity uses the site background and seven differentiated section textures',()=>{
+  const css=readFileSync('src/app/globals.css','utf8');
+  assert.match(css,/\.regional-identity\s*\{\s*background:\s*var\(--sas-bg\)/);
+  for(const name of ['portal-spotlight','portal-section--study-report','portal-section--political-analysis','portal-section--economic-reading','portal-section--opinion','portal-section--international-press','portal-section--news']){
+    const rule=css.match(new RegExp('\\.'+name+'\\s*\\{([^}]+)\\}'));
+    assert.ok(rule,name);
+    assert.match(rule[1],/--section-ink:/);
+    assert.match(rule[1],/--section-pattern:/);
+  }
+  assert.match(css,/\.portal-content \.section-header \.section-title-group::before/);
 });

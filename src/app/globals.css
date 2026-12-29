@@ -1596,7 +1596,7 @@ input:focus-visible {
   }
 }
 
-/* Regional identity V3 — a crisp cartographic masthead, not an image card.
+/* Regional identity V3.1 — geographic ink directly on the site paper.
    All shared header, mobile drawer, inner-page and editorial card styles remain unchanged. */
 .main:has(> .home-portal) {
   max-width: none;
@@ -1605,24 +1605,23 @@ input:focus-visible {
 }
 
 .regional-identity {
-  background: #103B37;
-  color: #FAF9F4;
+  background: var(--sas-bg);
+  color: var(--sas-ink);
   overflow: hidden;
-  border-block-end: 3px solid var(--sas-teal);
 }
 
 .regional-identity .home-identity-inner {
   display: grid;
-  grid-template-columns: minmax(0, .89fr) minmax(0, 1.11fr);
+  grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
   align-items: center;
-  min-height: 318px;
-  gap: 28px;
+  min-height: 290px;
+  gap: clamp(16px, 3vw, 42px);
 }
 
-.home-identity-copy { min-width: 0; padding-block: 38px; }
+.home-identity-copy { min-width: 0; padding-block: 30px; justify-self: end; }
 
 .home-identity-name {
-  color: #C4DCD3;
+  color: var(--sas-teal-dark);
   font: 500 clamp(14px, 1.25vw, 18px)/1.6 var(--sas-font-sans);
   margin: 0 0 12px;
 }
@@ -1633,11 +1632,11 @@ input:focus-visible {
   font-weight: 400;
   line-height: 1.38;
   margin: 0;
-  color: #FAF9F4;
+  color: var(--sas-ink);
 }
 
 .regional-slogan-segment {
-  --slogan-color: #FAF9F4;
+  --slogan-color: var(--sas-ink);
   color: var(--slogan-color);
   display: block;
   position: relative;
@@ -1647,7 +1646,7 @@ input:focus-visible {
   isolation: isolate;
 }
 
-.regional-slogan-second { --slogan-color: #A9DDD0; }
+.regional-slogan-second { --slogan-color: var(--sas-teal-dark); }
 .regional-slogan-segment > span { display: inline-block; }
 
 .home-identity-graphic {
@@ -1662,59 +1661,46 @@ input:focus-visible {
   display: block;
   width: 100%;
   height: auto;
-  max-height: 375px;
+  max-height: 345px;
   overflow: hidden;
 }
 
-.regional-map-grid {
-  fill: none;
-  stroke: #A8C7BB;
-  stroke-width: .8;
-  opacity: .13;
-}
-
+/* No viewport rectangle, land carpet or graticule: these are ink contours.
+   Tapered endpoints are geometry in the paths, not fading masks or filters. */
 .regional-map-land {
-  fill: #1B4B45;
-  stroke: #5A887D;
-  stroke-width: 1.25;
-  stroke-linejoin: round;
+  fill: #78938B;
+  stroke: none;
 }
-
-.regional-map-orbits {
-  fill: none;
-  stroke: #9BCBBC;
-  stroke-width: 1.25;
-  opacity: .38;
+.regional-map-ink-orbits {
+  fill: #699C90;
+  opacity: .64;
 }
-
-.regional-map-orbit-outer {
-  stroke: #C7A45E;
-  stroke-dasharray: 3 9;
-  opacity: .85;
+.regional-map-ink-orbit-outer {
+  fill: #AD945E;
+  opacity: .8;
 }
-
 .regional-map-yemen {
-  fill: #68B8A8;
-  stroke: #C2E3D9;
-  stroke-width: 2.1;
-  stroke-linejoin: round;
+  fill: #DCEBE3;
+  stroke: none;
 }
-
+.regional-map-yemen-outline {
+  fill: var(--sas-teal-dark);
+  stroke: none;
+}
 .regional-map-labels {
   font-family: var(--sas-font-sans);
   font-weight: 500;
   font-size: 22px;
-  fill: #D1E3DA;
+  fill: var(--sas-muted);
   paint-order: stroke fill;
-  stroke: #1B4B45;
-  stroke-width: 2.5px;
+  stroke: var(--sas-bg);
+  stroke-width: 2px;
   stroke-linejoin: round;
 }
-
 .regional-map-labels .regional-map-label-focus {
   font-weight: 700;
   font-size: 28px;
-  fill: #103B37;
+  fill: var(--sas-teal-dark);
   stroke: none;
 }
 
@@ -1738,7 +1724,6 @@ input:focus-visible {
   }
   .regional-slogan-second::before { animation-delay: .40s; }
   .regional-slogan-second > span { animation-delay: .98s; }
-  .regional-map-orbits { animation: regionalOrbits .95s ease-out both; }
 }
 @keyframes regionalSloganTrace {
   0% { clip-path: inset(-.18em 0 -.18em 100%); }
@@ -1748,13 +1733,71 @@ input:focus-visible {
   0% { clip-path: inset(-.18em 0 -.18em 100%); }
   100% { clip-path: inset(-.18em 0 -.18em 0); }
 }
-@keyframes regionalOrbits { from { opacity: 0; } to { opacity: .38; } }
 @media print {
   .regional-slogan-segment::before { display: none; }
   .regional-slogan-segment > span { clip-path: none; animation: none; }
 }
 
-.portal-content { padding-block-start: 30px; }
+.portal-content { padding-block-start: 20px; }
+
+/* Editorial print textures: confined to the title area, not boxes around
+   articles. Each section has its own muted ink within the same paper palette.
+   Resolve the grain on the same element which defines the pattern. */
+.portal-spotlight, .portal-section {
+  --section-grain: color-mix(in srgb, var(--section-ink, var(--sas-teal)) 19%, transparent);
+}
+.portal-spotlight {
+  --section-ink: #9A7639;
+  --section-pattern: radial-gradient(circle, var(--section-grain) .85px, transparent 1px);
+  --section-pattern-size: 8px 8px;
+}
+.portal-section--study-report {
+  --section-ink: #347D73;
+  --section-pattern: repeating-linear-gradient(135deg, transparent 0 6px, var(--section-grain) 6px 7px, transparent 7px 11px);
+}
+.portal-section--political-analysis {
+  --section-ink: #536B81;
+  --section-pattern: repeating-linear-gradient(90deg, transparent 0 7px, var(--section-grain) 7px 8px, transparent 8px 11px);
+}
+.portal-section--economic-reading {
+  --section-ink: #65774A;
+  --section-pattern: linear-gradient(90deg, var(--section-grain) 1px, transparent 1px), linear-gradient(var(--section-grain) 1px, transparent 1px);
+  --section-pattern-size: 11px 11px;
+}
+.portal-section--opinion {
+  --section-ink: #89667B;
+  --section-pattern: repeating-linear-gradient(0deg, transparent 0 6px, var(--section-grain) 6px 7px, transparent 7px 12px);
+}
+.portal-section--international-press {
+  --section-ink: #657E9B;
+  --section-pattern: radial-gradient(circle, var(--section-grain) 1px, transparent 1.1px);
+  --section-pattern-size: 12px 8px;
+}
+.portal-section--news {
+  --section-ink: #A16E55;
+  --section-pattern: repeating-linear-gradient(45deg, transparent 0 7px, var(--section-grain) 7px 8px, transparent 8px 12px);
+}
+.portal-content .section-header .section-title-group {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  padding: 4px 8px 4px 18px;
+}
+.portal-content .section-header .section-title-group::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: color-mix(in srgb, var(--section-ink, var(--sas-teal)) 5%, var(--sas-bg));
+  background-image: var(--section-pattern, none);
+  background-size: var(--section-pattern-size, auto);
+  clip-path: polygon(9% 0, 100% 0, 100% 100%, 0 100%);
+}
+.portal-content .section-header::after {
+  background: var(--section-ink, var(--sas-teal));
+}
+.portal-content .section-more { flex-shrink: 0; }
 
 .portal-spotlight, .portal-section, .portal-pair { margin-block-end: 42px; }
 
@@ -1796,12 +1839,12 @@ input:focus-visible {
 @media (max-width: 1024px) {
   .portal-spotlight-grid { gap: 14px; }
   .portal-spotlight-grid > * + * { padding-inline-start: 14px; }
-  .regional-identity .home-identity-inner { min-height: 270px; gap: 14px; }
+  .regional-identity .home-identity-inner { min-height: 244px; gap: 18px; }
 }
 @media (max-width: 860px) {
   .regional-identity .home-identity-inner {
     grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
-    min-height: 240px;
+    min-height: 225px;
   }
   #home-identity-heading { font-size: clamp(39px, 5.5vw, 54px); }
   .portal-pair { grid-template-columns: 1fr; gap: 30px; }
@@ -1819,17 +1862,18 @@ input:focus-visible {
     grid-template-columns: minmax(0, 1fr);
     padding-inline: 0;
     min-height: 0;
-    gap: 1px;
+    gap: 10px;
   }
   .home-identity-copy {
-    padding: 21px 18px 0;
+    justify-self: stretch;
+    padding: 20px 18px 0;
   }
   .home-identity-name { font-size: 13px; margin-block-end: 8px; }
   #home-identity-heading { font-size: clamp(30px, 9vw, 46px); line-height: 1.42; }
   .regional-slogan-segment { display: inline-block; vertical-align: baseline; }
   .home-identity-graphic { padding-inline: 3px; }
-  .regional-identity-map { max-height: 255px; }
-  .portal-content { padding-block-start: 24px; }
+  .regional-identity-map { max-height: 224px; }
+  .portal-content { padding-block-start: 15px; }
   .portal-spotlight, .portal-section, .portal-pair { margin-block-end: 30px; }
   .portal-section { padding-block-start: 17px; }
   .portal-spotlight .section-header, .portal-section .section-header { margin-bottom: 18px; }

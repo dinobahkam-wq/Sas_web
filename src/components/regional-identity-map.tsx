@@ -1,13 +1,13 @@
-import { bounds, countries, project, width, height } from '@/lib/geography/regional-map';
+import { bounds, countries, inkOrbit, project, width, height } from '@/lib/geography/regional-map';
 
-// Geographic labels are placed within the countries; concentric rings are
-// a non-operational brand motif, not office locations, movements or air routes.
+// The boundary lines use real source geometry; only line width changes.
+// The irregular, open orbits are decorative ink marks, not routes or coverage.
 const labels = [
   {name:'السعودية',at:[44.8,23.1]},
   {name:'عُمان',at:[56.3,20.6]},
   {name:'الإمارات',at:[54.3,24.5]},
   {name:'إثيوبيا',at:[39.4,9.6]},
-  {name:'الصومال',at:[49.05,8.25]},
+  {name:'الصومال',at:[49.05,8.65]},
   {name:'اليمن',at:[47.2,15.8],focus:true},
 ] as const;
 
@@ -21,19 +21,17 @@ export function RegionalIdentityMap(){
       <clipPath id="regional-map-clip"><rect x={left} y={top} width={right-left} height={bottom-top}/></clipPath>
     </defs>
     <g clipPath="url(#regional-map-clip)">
-      <g className="regional-map-grid" aria-hidden="true">
-        {[35,40,45,50,55,60].map(lon=><path key={lon} d={`M${project([lon,bounds[3]]).join(' ')}V${bottom}`}/>)}
-        {[10,15,20,25].map(lat=><path key={lat} d={`M${project([bounds[0],lat]).join(' ')}H${right}`}/>)}
+      <g className="regional-map-ink-orbits" aria-hidden="true">
+        <path d={inkOrbit([center[0]-3,center[1]-8],150,111,-2.55,5.6,.7,2.35)}/>
+        <path className="regional-map-ink-orbit-outer" d={inkOrbit([center[0]-15,center[1]-18],224,168,.56,5.15,2.1,1.8)}/>
       </g>
       <g className="regional-map-land">
-        {countries.filter(f=>f.code!=='YEM').map(f=><path key={f.code} data-country={f.code} d={f.path} fillRule="evenodd"/>)}
+        {countries.filter(f=>f.code!=='YEM'&&f.inkPath).map(f=><path key={f.code} data-country={f.code} d={f.inkPath} fillRule="evenodd"/>)}
       </g>
-      <g className="regional-map-orbits" aria-hidden="true">
-        <circle cx={center[0]} cy={center[1]} r="104"/>
-        <circle cx={center[0]} cy={center[1]} r="177"/>
-        <circle className="regional-map-orbit-outer" cx={center[0]} cy={center[1]} r="248"/>
-      </g>
-      {countries.filter(f=>f.code==='YEM').map(f=><path key={f.code} data-country="YEM" className="regional-map-yemen" d={f.path} fillRule="evenodd"/>)}
+      {countries.filter(f=>f.code==='YEM').map(f=><g key={f.code}>
+        <path data-country="YEM" className="regional-map-yemen" d={f.path} fillRule="evenodd"/>
+        <path className="regional-map-yemen-outline" d={f.inkPath} fillRule="evenodd"/>
+      </g>)}
       <g className="regional-map-labels" aria-hidden="true">
         {labels.map(label=>{
           const [x,y]=project([...label.at]);
