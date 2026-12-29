@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Brand font faces are loaded from a local-only development stylesheet. */
+/* Self-hosted brand fonts are loaded by next/font/local in the root layout. */
 :root {
   --sas-teal: #037B7C;
   --sas-teal-dark: #075E61;
@@ -13,8 +13,8 @@
   --sas-gold: #C7A45E;
   --sas-line: rgba(23, 36, 32, 0.12);
   --sas-line-soft: rgba(23, 36, 32, 0.07);
-  --sas-font-sans: var(--sas-preview-sans, var(--font-sas-sans)), var(--font-sas-sans), "Noto Sans Arabic", "Tahoma", "Arial", sans-serif;
-  --sas-font-display: var(--sas-preview-display, var(--font-sas-sans)), var(--font-sas-sans), "Noto Sans Arabic", "Tahoma", "Arial", sans-serif;
+  --sas-font-sans: var(--font-sas-reading), var(--font-sas-noto), "Noto Sans Arabic", "Tahoma", "Arial", sans-serif;
+  --sas-font-display: var(--font-sas-display), var(--font-sas-noto), "Noto Sans Arabic", "Tahoma", "Arial", sans-serif;
 }
 
 * {

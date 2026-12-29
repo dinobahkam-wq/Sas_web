@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { load } from 'cheerio';
+import { createHash } from 'node:crypto';
+import { readdirSync,readFileSync } from 'node:fs';
 
 const base = new URL(process.env.SAS_TEST_URL || 'http://127.0.0.1:3000');
 if (!['127.0.0.1','localhost','[::1]'].includes(base.hostname)) throw Error('SAS page smoke tests must target a local preview server.');
@@ -73,10 +75,46 @@ test('search preserves the selected real category and query during pagination',a
   }
 });
 
-test('the old Arabic about path redirects to the new about page; public font route remains disabled in production',async()=>{
+test('the old Arabic about path redirects to the new about page; the old font-preview route is removed',async()=>{
   const {response}=await open('/'+encodeURIComponent('عن-المنصة'),307);
   assert.equal(new URL(response.headers.get('location')!,base).pathname,'/about');
   const {response:lowercase}=await open('/'+encodeURIComponent('عن-المنصة').toLowerCase(),307);
   assert.equal(new URL(lowercase.headers.get('location')!,base).pathname,'/about');
   await open('/api/preview-fonts/styles.css',404);
+});
+
+test('actual brand font binaries are served by the production stylesheets',async()=>{
+  const {$}=await open('/about');
+  assert.equal($('link[href="/api/preview-fonts/styles.css"]').length,0);
+  const cssUrls=$('link[rel="stylesheet"]').map((_,a)=>$(a).attr('href')).get();
+  const fontUrls=new Set<string>();
+  let styles='';
+  for(const href of cssUrls){
+    const cssUrl=new URL(href,base);
+    assert.equal(cssUrl.origin,base.origin);
+    const response=await fetch(cssUrl);
+    assert.equal(response.status,200,href);
+    const css=await response.text();
+    styles+=css;
+    for(const match of css.matchAll(/url\(\s*['"]?([^'")]+\.otf(?:\?[^'")]+)?)['"]?\s*\)/g)){
+      const url=new URL(match[1],cssUrl);
+      assert.equal(url.origin,base.origin);
+      fontUrls.add(url.href);
+    }
+  }
+  for(const variable of ['--font-sas-display','--font-sas-reading','--font-sas-noto'])assert.ok(styles.includes(variable),variable);
+  const expected=new Set(['tajarib-taweel','thmanyah-sans'].flatMap(family=>
+    readdirSync('src/app/fonts/'+family).filter(file=>file.endsWith('.otf')).map(file=>
+      createHash('sha256').update(readFileSync('src/app/fonts/'+family+'/'+file)).digest('hex')
+    )
+  ));
+  assert.equal(expected.size,10);
+  for(const url of fontUrls){
+    const response=await fetch(url);
+    assert.equal(response.status,200,url);
+    const binary=Buffer.from(await response.arrayBuffer());
+    assert.equal(binary.subarray(0,4).toString('ascii'),'OTTO',url);
+    expected.delete(createHash('sha256').update(binary).digest('hex'));
+  }
+  assert.equal(expected.size,0,'all ten approved OTF binaries must be served by the app');
 });

@@ -5,13 +5,44 @@ import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import './globals.css';
 
+// The original brand font binaries are bundled with the application.
+const tajaribTaweel = localFont({
+  src: [
+    { path: './fonts/tajarib-taweel/tajarib-taweel-light.otf', weight: '300', style: 'normal' },
+    { path: './fonts/tajarib-taweel/tajarib-taweel-regular.otf', weight: '400', style: 'normal' },
+    { path: './fonts/tajarib-taweel/tajarib-taweel-medium.otf', weight: '500', style: 'normal' },
+    { path: './fonts/tajarib-taweel/tajarib-taweel-bold.otf', weight: '700', style: 'normal' },
+    { path: './fonts/tajarib-taweel/tajarib-taweel-black.otf', weight: '900', style: 'normal' },
+  ],
+  display: 'swap',
+  adjustFontFallback: false,
+  preload: false,
+  variable: '--font-sas-display',
+});
+
+const thmanyahSans = localFont({
+  src: [
+    { path: './fonts/thmanyah-sans/thmanyah-sans-light.otf', weight: '300', style: 'normal' },
+    { path: './fonts/thmanyah-sans/thmanyah-sans-regular.otf', weight: '400', style: 'normal' },
+    { path: './fonts/thmanyah-sans/thmanyah-sans-medium.otf', weight: '500', style: 'normal' },
+    { path: './fonts/thmanyah-sans/thmanyah-sans-bold.otf', weight: '700', style: 'normal' },
+    { path: './fonts/thmanyah-sans/thmanyah-sans-black.otf', weight: '900', style: 'normal' },
+  ],
+  display: 'swap',
+  adjustFontFallback: false,
+  preload: false,
+  variable: '--font-sas-reading',
+});
+
 const notoSansArabic = localFont({
   src: [
     { path: './fonts/NotoSansArabic-Regular.woff', weight: '400', style: 'normal' },
     { path: './fonts/NotoSansArabic-Bold.woff', weight: '700', style: 'normal' },
   ],
   display: 'swap',
-  variable: '--font-sas-sans',
+  adjustFontFallback: false,
+  preload: false,
+  variable: '--font-sas-noto',
 });
 
 export const metadata: Metadata = {
@@ -23,10 +54,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ar" dir="rtl" className={notoSansArabic.variable}>
-      {process.env.NODE_ENV === 'development' && !isIndexable() && (
-        <head><link rel="stylesheet" href="/api/preview-fonts/styles.css" /></head>
-      )}
+    <html lang="ar" dir="rtl" className={[tajaribTaweel.variable, thmanyahSans.variable, notoSansArabic.variable].join(' ')}>
       <body>
         <a className="skip" href="#main">
           انتقل إلى المحتوى

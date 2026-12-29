@@ -4,10 +4,11 @@ import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
 const config = (phase: string): NextConfig => {
-  // Next copies public/ independently of Git. Fail closed if private fonts are left there.
+  // Only the explicitly bundled font files in src/app/fonts are used. Avoid accidentally
+  // copying untracked legacy assets from public/fonts into the production package.
   const publicFonts = path.join(process.cwd(), 'public', 'fonts');
   if (phase === PHASE_PRODUCTION_BUILD && existsSync(publicFonts) && readdirSync(publicFonts).length > 0) {
-    throw new Error('SAS: move private font files from public/fonts to .local-fonts before building. Only the bundled OFL fallback is approved for production.');
+    throw new Error('SAS: move old untracked font files from public/fonts to .local-fonts before building; the approved fonts are already bundled in src/app/fonts.');
   }
 
   return {
