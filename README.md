@@ -31,7 +31,7 @@ npm.cmd run check
 npm.cmd run dev -- --webpack --port 3001
 ```
 
-توقف عند أي خطأ أو تعارض أو تغييرات غير محفوظة؛ لا تستعمل reset --hard. تأكد من أن HEAD يطابق origin/experiment/sas-section-identity-v1. أعد تثبيت الاعتماديات بـ npm.cmd ci إذا تغير package-lock.json أو واجهت مشكلة تثبيت. يمكن حذف .next بعد إيقاف الخادم إذا تعذر تحديث المعاينة. لا تحذف .env.local أو ملفات الخطوط.
+توقف عند أي خطأ أو تعارض أو تغييرات غير محفوظة؛ لا تستعمل reset --hard. تأكد من أن HEAD يطابق origin/experiment/sas-section-identity-v1. أعد تثبيت الاعتماديات بـ npm.cmd ci إذا تغير package-lock.json أو واجهت مشكلة تثبيت. يمكن حذف .next بعد إيقاف الخادم إذا تعذر تحديث المعاينة. لا تحذف .env.local أو ملفات الخطوط. تحفظ .gitattributes بايتات الخطوط وإشعاراتها الأصلية؛ إن فشل اختبار البصمات على Windows بعد تحديث نسخة قديمة، راجع [تصحيح قابلية المطابقة](docs/SAS_WEB_HANDOFF_2026-12-30.md#13-تصحيح-قابلية-المطابقة-على-windows--30-ديسمبر-2026) قبل التشغيل.
 
 Android: المشروع على هاتف المالك سبق تشغيله داخل Debian/Termux. من جلسة Debian ومجلد Git الصحيح شغّل git pull --ff-only ثم npm run dev -- --webpack --port 3001. لا تفترض وجود مجلد المشروع في Termux الأصلي.
 

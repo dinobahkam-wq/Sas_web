@@ -1,0 +1,3 @@
+# Fonts and their original notices must match pinned source Git blobs byte for byte.
+# Preserve the committed bytes on every platform, even with core.autocrlf=true.
+src/app/fonts/** -text

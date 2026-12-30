@@ -127,3 +127,12 @@ Android/Termux: المشروع سبق أن كان داخل Debian عبر proot-d
 - [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md)، [HOMEPAGE_REGIONAL_IDENTITY_V3.md](HOMEPAGE_REGIONAL_IDENTITY_V3.md)، [HOMEPAGE_PAPER_IDENTITY_V31.md](HOMEPAGE_PAPER_IDENTITY_V31.md)، [EDITORIAL_DETAILS_V32.md](EDITORIAL_DETAILS_V32.md).
 - [SAS_MOTION_SYSTEM_V1.md](SAS_MOTION_SYSTEM_V1.md)، [SAS_SECTION_IDENTITY_V1.md](SAS_SECTION_IDENTITY_V1.md)، [AGENTS.md](../AGENTS.md)، [مصادر الخطوط](../src/app/fonts/BRAND-FONTS.md).
 - [الموقع القديم](https://www.sas-media.net) مصدر نشر ثابت؛ ليس نسخة المعاينة الجديدة.
+
+## 13. تصحيح قابلية المطابقة على Windows — 30 ديسمبر 2026
+
+بعد المزامنة إلى `09351fb` نجح TypeScript و39/41 اختبارًا على جهاز المالك. فشل اختبارا مطابقة البصمات لأن Git مع core.autocrlf=true حوّل LF إلى CRLF في إشعار تجاريب وإشعار Thmanyah Serif Display. تحققت مطابقة بصمتي Windows المبلغ عنهما حسابيًا عند تحويل البايتات الأصلية؛ ليست مشكلة في OTF ولا ترخيص جديدًا.
+
+- أُضيفت `.gitattributes` بالقاعدة `src/app/fonts/** -text` لحفظ بايتات الخطوط وإشعاراتها كما هي، دون تغيير الملفات أو البصمات أو تعطيل الاختبارات.
+- في نسخة مستنسخة سابقًا قد تبقى CRLF في مجلد العمل حتى بعد pull. أوقف الخادم وتأكد من نظافة الحالة قبل جلب الإصلاح. استخرج الملفات المتتبعة إلى مسار مؤقت داخل .git بواسطة checkout-index مع prefix ثم انسخها ثنائيًا، وافحص بصمة كل ملف بواسطة git hash-object --no-filters مقابل git rev-parse HEAD:path. بعد تحقق المطابقة لكل الملفات، استخدم git add --renormalize لمسارات الخطوط فقط لتحديث فهرس Git، وتأكد أن git diff --cached --exit-code لا يظهر اختلافًا. لا تستخدم reset --hard ولا تبدّل إعدادات Git العالمية.
+- محاكاة Windows (git clone مع core.autocrlf=true): أعادت إنتاج البصمتين المبلغ عنهما، ثم تحقق تطابق جميع ملفات الخطوط والإشعارات الـ21 مع HEAD وعاد سجل Git نظيفًا بعد الإصلاح. فحص npm run check على نسخة التطوير: 41/41. لا اختبارات مخففة. يبقى تأكيد التشغيل على Windows الفعلي بانتظار المالك.
+- هذا تصحيح توافق Git فقط؛ نقطة التصميم V2.1 والقرارات المفتوحة كما هي. لا تعديل للواجهة أو البيانات أو نشر.
