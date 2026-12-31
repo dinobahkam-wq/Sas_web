@@ -1,0 +1,51 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { load } from 'cheerio';
+import { editorialExperienceEnabled,indexMode,indexPlacements } from '../src/lib/editorial-experience';
+import { prepareReadingEdition } from '../src/lib/reading-edition';
+import { normalizePost } from '../src/lib/wordpress/normalize';
+import { postSchema } from '../src/lib/wordpress/schema';
+import { EditorialIndex } from '../src/components/editorial-index';
+import studyFixture from './fixtures/post-5934.json';
+import newsFixture from './fixtures/post-5927.json';
+
+test('stage four is isolated and all index modes preserve source ordering',()=>{
+  assert.equal(editorialExperienceEnabled('legacy'),false);
+  assert.equal(editorialExperienceEnabled('journal-v1'),false);
+  assert.equal(editorialExperienceEnabled('experience-v1'),true);
+  assert.equal(indexMode('/reports',[10,15]),'research');
+  assert.equal(indexMode('/political-analysis',[14]),'analysis');
+  assert.equal(indexMode('/articles-opinions',[11]),'opinion');
+  assert.equal(indexMode('/news',[4,5,6,8]),'news');
+  assert.equal(indexMode('/post/category/local-news',[5]),'news');
+  assert.equal(indexMode('/infographic',[25]),'visual');
+  assert.equal(indexMode('/archive'),'list');
+  assert.equal(indexMode('/search',[14]),'search');
+  assert.deepEqual(indexPlacements([1,2,3],'research',1),[{item:1,feature:true},{item:2,feature:false},{item:3,feature:false}]);
+  assert.ok(indexPlacements([1,2,3],'research',2).every(x=>!x.feature));
+});
+test('reading edition creates a navigable contents list only from actual headings and preserves links',()=>{
+  const original='<h2>قسم ١</h2><p><a href="https://example.org/١">نص ٢</a></p><h3>قسم ١</h3><blockquote><h3>اقتباس</h3></blockquote><table><tbody><tr><td>٣</td></tr></tbody></table>';
+  const result=prepareReadingEdition(original),$=load(result.html);
+  assert.deepEqual(result.headings,[{id:'sas-reading-heading-1',text:'قسم 1',level:2},{id:'sas-reading-heading-2',text:'قسم 1',level:3}]);
+  assert.equal($('a').attr('href'),'https://example.org/١');
+  assert.equal($('a').text(),'نص 2');
+  assert.equal($('.edition-table-scroll[tabindex="0"] table td').text(),'3');
+  assert.equal($('blockquote h3').attr('id'),undefined);
+  assert.equal(prepareReadingEdition('<p>نص بدون عناوين</p>').headings.length,0);
+});
+test('archive entries use actual source images, source order, and a single first-page feature',()=>{
+  const study=normalizePost(postSchema.parse(studyFixture),'https://www.sas-media.net');
+  const news=normalizePost(postSchema.parse(newsFixture),'https://www.sas-media.net');
+  const $=load(renderToStaticMarkup(createElement(EditorialIndex,{items:[study,news],mode:'research',page:1})));
+  assert.equal($('.index-feature').length,1);
+  assert.equal($('.index-feature [data-media-kind="paper"] img').attr('src'),study.image?.cardUrl);
+  assert.deepEqual($('.index-title a').map((_,a)=>$(a).attr('href')).get(),[study.path,news.path]);
+  const compact=load(renderToStaticMarkup(createElement(EditorialIndex,{items:[news],mode:'news',page:1})));
+  assert.equal(compact('.index-excerpt').length,0);
+  assert.equal(compact('.index-byline').length,0);
+  const opinion=load(renderToStaticMarkup(createElement(EditorialIndex,{items:[study],mode:'opinion',page:1})));
+  assert.equal(opinion('.index-media,.index-byline').length,0);
+});

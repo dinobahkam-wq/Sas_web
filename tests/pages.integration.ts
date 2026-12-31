@@ -135,6 +135,11 @@ test('actual study and news render the correct templates and documents on the se
   const {$:study}=await open('/post/5934');
   assert.match(study('h1').text(),/ورقة تقدير موقف/);
   assert.equal(study('.document-layout').length,1);
+  if(study('body.sas-experience-theme').length){
+    assert.equal(study('.reading-edition .edition-document-resources .document-links').length,1);
+    assert.equal(study('.reading-edition .edition-reading-grid .article-body').length,1);
+    assert.equal(study('.reading-edition h1').length,1);
+  }
   assert.equal(study('.sas-reading-progress[role=progressbar]').length,1);
   assert.equal(study('.sas-reading-progress').attr('aria-valuenow'),'0');
   assert.equal(study('.sas-reading-progress').attr('data-reading-article'),'5934');
@@ -177,6 +182,11 @@ test('all primary page types and representative legacy archives render Arabic se
         assert.ok($('.archive-pagination').length);
         assert.doesNotMatch($('.archive-result-meta,.page-numbers').text(),/[\u0660-\u0669\u06f0-\u06f9]/);
       }
+      if($('body.sas-experience-theme').length){
+        const modes:Record<string,string>={'/reports':'research','/political-analysis':'analysis','/articles-opinions':'opinion','/news':'news','/media':'visual','/infographic':'visual','/archive?page=2':'list'};
+        if(modes[path]&&$('.inner-card-grid').length)assert.equal($('.edition-index').attr('data-index-mode'),modes[path],path);
+        if(path==='/archive?page=2')assert.equal($('.index-feature').length,0);
+      }
       console.log('HTTP 200',path);
     }));
   }
@@ -187,6 +197,7 @@ test('search preserves the selected real category and query during pagination',a
   assert.equal($('#archive-query').attr('value'),'حضرموت');
   assert.equal($('#archive-category option[selected]').attr('value'),'4');
   assert.ok($('.inner-card-grid article').length);
+  if($('body.sas-experience-theme').length)assert.equal($('.edition-index').attr('data-index-mode'),'search');
   const href=$('.archive-pagination a[rel="next"]').attr('href');
   if(href){
     const url=new URL(href,base);

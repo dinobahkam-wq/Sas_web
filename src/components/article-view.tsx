@@ -11,6 +11,10 @@ import { CopyArticleLink } from './article-actions';
 import { ArticleCard } from './article-card';
 import { EditorialImage } from './editorial-image';
 import { ReadingProgress } from './reading-progress';
+import { editorialExperienceEnabled } from '@/lib/editorial-experience';
+import { prepareReadingEdition } from '@/lib/reading-edition';
+import { opinionByline } from '@/lib/editorial-byline';
+import { IndexEntry } from './editorial-index';
 
 function FeaturedImage({article,cover=false}:{article:Article;cover?:boolean}){
   const image=article.image;
@@ -40,6 +44,7 @@ function ArticleBody({article}:{article:Article}){
 }
 
 export function ArticleView({article,related}:{article:Article;related:Article[]}){
+  if(editorialExperienceEnabled())return <ReadingEdition article={article} related={related}/>;
   const section=sectionForArticle(article.categoryIds);
   const category=categoryLabelFor(article.categoryIds,section?.categoryIds);
   const hasDocuments=articlePresentation(article)==='document';
@@ -78,6 +83,50 @@ export function ArticleView({article,related}:{article:Article;related:Article[]
     {related.length>0&&<section className="related-section" aria-labelledby="related-title">
       <h2 id="related-title" data-sas-reveal="heading">مواد أخرى من القسم</h2>
       <div className="card-grid">{related.map(item=><ArticleCard key={item.id} article={item} headingLevel="h3" showExcerpt={false} preferredCategoryIds={section?.categoryIds}/>)}</div>
+    </section>}
+  </div>;
+}
+
+function ReadingEdition({article,related}:{article:Article;related:Article[]}){
+  const section=sectionForArticle(article.categoryIds);
+  const category=categoryLabelFor(article.categoryIds,section?.categoryIds);
+  const hasDocuments=articlePresentation(article)==='document';
+  const tone=categoryTone(categoryIdFor(article.categoryIds,section?.categoryIds));
+  const shareUrl=isIndexable()?canonical(article.path):(article.originalLink||canonical(article.path));
+  const byline=opinionByline(article);
+  const {html,headings}=prepareReadingEdition(article.bodyHtml);
+  const hasContents=headings.length>1;
+  return <div className={'article-page reading-edition'+(hasDocuments?' document-page':'')}>
+    <ReadingProgress articleId={article.id}/>
+    <article id="sas-reading-article" className="article-shell" data-editorial-tone={tone}>
+      <Breadcrumbs parents={section?[{label:section.title,href:'/'+section.slug}]:[]} current="المادة"/>
+      <header className="article-heading">
+        <div className="article-kicker card-meta-row">
+          {category&&(section?<Link href={'/'+section.slug}><CategoryPill category={category}/></Link>:<CategoryPill category={category}/>)}
+          <DatePill publishedAt={article.publishedAt}/>
+        </div>
+        <h1 className="page-title article-title">{westernDigits(article.title)}</h1>
+        <div className="article-toolbar">
+          <div className="article-meta">{byline?<strong>{westernDigits(byline.name)}</strong>:article.publisher&&<span>نُشرت بواسطة: {westernDigits(article.publisher)}</span>}</div>
+          <CopyArticleLink url={shareUrl}/>
+        </div>
+      </header>
+      {hasDocuments?<div className="document-layout edition-document-layout">
+        <aside className={'article-resources edition-document-resources'+(article.image?' has-cover':'')} aria-label="الصورة والوثائق">
+          <FeaturedImage article={article} cover/><Documents article={article}/>
+        </aside>
+      </div>:<FeaturedImage article={article}/>}
+      <div className={'edition-reading-grid'+(hasContents?' with-contents':'')}>
+        {hasContents&&<nav className="edition-contents" aria-label="محتويات المادة"><details open={headings.length<=7}>
+          <summary>محتويات المادة</summary><ol>{headings.map(heading=><li key={heading.id} data-level={heading.level}><a href={'#'+heading.id}>{heading.text}</a></li>)}</ol>
+        </details></nav>}
+        <div className="article-reading">{html?<div className="article-body" dangerouslySetInnerHTML={{__html:html}}/>:<p className="notice">لا يوجد نص منشور لهذه المادة.</p>}</div>
+      </div>
+      {section&&<div className="article-back"><Link className="outline-button" href={'/'+section.slug}>المزيد في {section.title}</Link></div>}
+    </article>
+    {related.length>0&&<section className="related-section edition-related" aria-labelledby="related-title">
+      <h2 id="related-title">مواد أخرى من القسم</h2>
+      <div className="edition-index" data-index-mode={tone==='opinion'?'opinion':'news'}>{related.map(item=><IndexEntry key={item.id} article={item} mode={tone==='opinion'?'opinion':'news'} headingLevel="h3" preferredCategoryIds={section?.categoryIds}/>)}</div>
     </section>}
   </div>;
 }

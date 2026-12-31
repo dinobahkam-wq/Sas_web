@@ -20,7 +20,7 @@ const headerLinks: {href:string;label:string;icon:EditorialIconName}[] = [
   { href: '/archive', icon: 'archive', label: 'الأرشيف' },
 ];
 
-export function SiteHeader() {
+export function SiteHeader({experience=false}:{experience?:boolean} = {}) {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
   useSasMotion(pathname);
@@ -181,7 +181,7 @@ export function SiteHeader() {
           </form>
 
           <nav aria-label="قائمة الهاتف" className="mobile-nav-links">
-            {headerLinks.map((item) => {
+            {(experience ? [...headerLinks, {href:"/media",label:"الوسائط والبرامج",icon:"media" as const}, {href:"/infographic",label:"المعرفة البصرية",icon:"research" as const}] : headerLinks).map((item) => {
               const active = pathname === item.href;
               return (
                 <Link

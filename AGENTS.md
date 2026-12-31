@@ -26,6 +26,8 @@
 
 - SAS Editorial Art Direction V1: isolated third-stage homepage experiment from Journal Resilience V1, visually accepted by the owner on 2026-12-31 in both native mobile and desktop-site views on Android. Accepted implementation baseline: fcba60ad6fb5d068e548469e96a04dd9ebf6e4c5. Stage four (inner pages) requires a separate experiment from this accepted baseline; acceptance is not merge or deployment approval. Its full-width lead and two-item supporting strip, research spread, dedicated analysis band, typographic opinion spread, paired economy/international streams and compact news follow a single responsive DOM order. Preserve all actual picks, routes, bylines, safe media fitting, original brand assets, dev-only preview, and the legacy design switch. No new runtime dependency, generated art, forced desktop mode, WordPress write, merge or deployment. See docs/SAS_EDITORIAL_ART_DIRECTION_V1.md.
 
+- SAS Editorial Experience V1: owner-authorized stage four, independent branch from the accepted homepage. Default adds scoped inner-page reading and differentiated index templates, verified native source headings only, PDF links from actual sanitized source, no new assets/dependencies/API writes. Keep the accepted homepage body, original logo/fonts, source dates and routes. Keep SAS_WEB_DESIGN=journal-v1 for the accepted prior layout and legacy for V2.1. Wait for owner visual acceptance before any next upgrade. See docs/SAS_EDITORIAL_EXPERIENCE_V1.md.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

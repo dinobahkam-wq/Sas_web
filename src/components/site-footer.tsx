@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { isIndexable } from '@/lib/format';
+import { editorialExperienceEnabled } from '@/lib/editorial-experience';
 
 export function SiteFooter() {
   const origin = process.env.WP_PUBLIC_ORIGIN || 'https://www.sas-media.net';
@@ -56,6 +57,7 @@ export function SiteFooter() {
               <li>
                 <Link href="/media">الوسائط والبرامج</Link>
               </li>
+              {editorialExperienceEnabled()&&<li><Link href="/infographic">المعرفة البصرية</Link></li>}
               <li>
                 <Link href="/archive">الأرشيف العام</Link>
               </li>
