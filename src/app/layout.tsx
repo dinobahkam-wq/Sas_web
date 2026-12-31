@@ -6,6 +6,7 @@ import { SiteFooter } from '@/components/site-footer';
 import './globals.css';
 import './motion.css';
 import './section-artwork.css';
+import './journal.css';
 
 // The original brand font binaries are bundled with the application.
 const tajaribTaweel = localFont({
@@ -57,7 +58,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ar" dir="rtl" className={[tajaribTaweel.variable, thmanyahSans.variable, notoSansArabic.variable].join(' ')}>
-      <body>
+      <body className={process.env.SAS_WEB_DESIGN === 'legacy' ? undefined : 'sas-journal-theme'}>
         <a className="skip" href="#main">
           انتقل إلى المحتوى
         </a>

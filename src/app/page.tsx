@@ -5,6 +5,7 @@ import { planHomePortal, portalKeys, type PortalKey } from '@/lib/home-portal';
 import { ArticleCard } from '@/components/article-card';
 import { HomeIdentity } from '@/components/home-identity';
 import { SectionHeader } from '@/components/section-header';
+import { JournalDesk } from '@/components/journal-desk';
 
 export const revalidate = 300;
 
@@ -33,7 +34,11 @@ export default async function Home() {
   const entries=await Promise.all(portalKeys.map(async key=>[key,
     (await wordpress.listPosts({categoryIds:editorialProducts[key].categoryIds,perPage:key==='news'?10:6})).items
   ] as const));
-  const {spotlight,sections}=planHomePortal(new Map(entries));
+  const plan=planHomePortal(new Map(entries));
+  if (process.env.SAS_WEB_DESIGN !== 'legacy') {
+    return <div className="sas-journal"><HomeIdentity/><JournalDesk plan={plan}/></div>;
+  }
+  const {spotlight,sections}=plan;
   const section=(key:PortalKey)=>sections.find(item=>item.key===key)!;
   return <div className="home-portal">
     <HomeIdentity/>

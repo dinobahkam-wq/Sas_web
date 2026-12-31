@@ -26,7 +26,7 @@ const paths = [
   ['/about','عن ساس']
 ] as const;
 
-test('homepage is a regional editorial portal with real distinct sections, original slogan and no secondary menu',async()=>{
+test('homepage is a regional editorial portal with real distinct sections, original slogan and no secondary menu',{skip:process.env.SAS_TEST_DESIGN !== 'legacy'},async()=>{
   const {$,response}=await open('/');
   assert.equal($('h1').attr('aria-label'),'مِن الخَبر، إِلى المعرِفَة');
   assert.equal($('.regional-identity').length,1);
@@ -97,6 +97,37 @@ test('homepage is a regional editorial portal with real distinct sections, origi
     assert.match($(date).text(),/[0-9]/);
     assert.doesNotMatch($(date).text(),/[\u0660-\u0669\u06f0-\u06f9]/);
   }
+  assert.match(response.headers.get('X-Robots-Tag')||'',/noindex/);
+});
+
+test('Journal homepage presents the actual editorial hierarchy without losing content, source images or navigation',{skip:process.env.SAS_TEST_DESIGN === 'legacy'},async()=>{
+  const {$,response}=await open('/');
+  assert.equal($('html').attr('dir'),'rtl');
+  assert.equal($('body.sas-journal-theme').length,1);
+  assert.equal($('.sas-journal .regional-identity-map').length,1);
+  assert.equal($('h1').attr('aria-label'),'مِن الخَبر، إِلى المعرِفَة');
+  assert.equal($('.journal-front .journal-article--feature').length,1);
+  assert.ok($('.journal-selection article').length>=1);
+  const keys=['study-report','political-analysis','economic-reading','opinion','international-press','news'];
+  for(const key of keys) assert.equal($('.journal-section--'+key).length,1,key);
+  const links=$('.journal-title a').map((_,a)=>$(a).attr('href')).get();
+  assert.ok(links.length>=10);
+  assert.equal(new Set(links).size,links.length);
+  assert.ok(links.every(link=>/^\/post\/\d+$/.test(link)));
+  assert.equal($('.section-header-art,.portal-directory').length,0);
+  assert.ok($('.journal-media [data-media-kind="paper"] img').length);
+  assert.ok($('.journal-media [data-media-kind="photo"] img').length);
+  assert.ok($('.journal-meta time').length);
+  assert.ok($('.journal-byline').length);
+  for(const date of $('.journal-meta time').get()) assert.doesNotMatch($(date).text(),/[\u0660-\u0669\u06f0-\u06f9]/);
+  for(const link of ['/reports','/political-analysis','/economical-readings','/articles-opinions','/international-press','/news','/archive']){
+    assert.equal($('.nav-bar a[href="'+link+'"]').length,1,link);
+    assert.equal($('#mobile-nav-drawer a[href="'+link+'"]').length,1,link);
+  }
+  assert.equal($('#mobile-nav-drawer').attr('aria-hidden'),'true');
+  assert.ok($('#mobile-nav-drawer').is('[inert]'));
+  assert.equal($('.mobile-search-btn').attr('aria-controls'),'mobile-nav-drawer');
+  assert.equal($('.header-social').attr('href'),'https://www.facebook.com/share/1Ef2xXRhoG/');
   assert.match(response.headers.get('X-Robots-Tag')||'',/noindex/);
 });
 

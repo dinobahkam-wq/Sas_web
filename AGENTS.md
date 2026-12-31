@@ -20,6 +20,8 @@
 
 - SAS Design Toolkit V1: see docs/SAS_DESIGN_TOOLKIT_V1.md. The tools are isolated under .design-toolkit; generated upstream skill copies under .agents/skills are local and not runtime dependencies. Use Hallmark/Unslop for audit and RTL, Astryx for component/reference research, Hairline only for purposeful original graphics, and 21st only after account authorization. Propose a complete desktop/mobile visual direction before changing the UI; keep SAS brand, factual content, routes and owner approval process. No automatic package integration, deployment, merge, or global config changes. Read .agents/skills/sas-design-toolkit/SKILL.md for workflow.
 
+- SAS Journal V1 is an owner-authorized, independent implementation experiment departing from the old homepage composition; see docs/SAS_JOURNAL_V1.md. For this branch only, Journal is the default; retain the original V2.1 composition under SAS_WEB_DESIGN=legacy. Preserve the actual data plan, exact original logos/fonts/map dataset, accessibility, old routes, and navigation behavior. No new dependencies, generated images, automatic 21st integration or unapproved background effects. Wait for the owner's visual acceptance on mobile and desktop before further redesign, merge or deployment.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
