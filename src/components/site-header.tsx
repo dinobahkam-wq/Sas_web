@@ -175,7 +175,7 @@ export function SiteHeader({experience=false}:{experience?:boolean} = {}) {
               placeholder="ابحث في ساس..."
               maxLength={160}
               required
-              style={{ flex: 1 }}
+              className="mobile-search-input"
             />
             <button type="submit"><EditorialIcon name="search"/>بحث</button>
           </form>

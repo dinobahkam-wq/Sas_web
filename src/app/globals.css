@@ -165,6 +165,8 @@ input:focus-visible {
   color: var(--sas-ink);
 }
 
+.mobile-drawer .mobile-search-input { flex: 1; }
+
 .search-form input[type="search"]:focus-visible {
   outline: none;
 }

@@ -5,6 +5,10 @@ export function editorialExperienceEnabled(mode = process.env.SAS_WEB_DESIGN) {
 export function polishedExperienceEnabled(mode = process.env.SAS_WEB_DESIGN, motion = process.env.SAS_WEB_MOTION) {
   return editorialExperienceEnabled(mode) && mode !== 'experience-v1' && motion !== 'classic';
 }
+// The masthead experiment is independent of the approved interaction settings.
+export function atlasHeaderEnabled(mode = process.env.SAS_WEB_DESIGN, header = process.env.SAS_WEB_HEADER) {
+  return editorialExperienceEnabled(mode) && mode !== 'experience-v1' && header !== 'classic';
+}
 export type IndexMode = 'research'|'analysis'|'opinion'|'news'|'visual'|'list'|'search';
 export function indexMode(path: string, ids: readonly number[] = [], textOnly = false): IndexMode {
   if (path === '/search') return 'search';

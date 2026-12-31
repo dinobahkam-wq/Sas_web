@@ -9,6 +9,7 @@ import './section-artwork.css';
 import './journal.css';
 import './editorial-experience.css';
 import './interaction-polish.css';
+import './atlas-header.css';
 import { editorialExperienceEnabled,polishedExperienceEnabled } from '@/lib/editorial-experience';
 
 // The original brand font binaries are bundled with the application.
