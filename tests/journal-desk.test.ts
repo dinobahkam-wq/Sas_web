@@ -55,3 +55,48 @@ test('Journal opt-in scope preserves original V2.1 code and does not ship toolki
   const pkg=JSON.parse(readFileSync('package.json','utf8'));
   assert.ok(!Object.keys(pkg.dependencies).some(x=>/astryx|hairline|21st|stylex/.test(x)));
 });
+
+test('Art direction groups selections, research, analysis, opinions and paired streams in one reading order', () => {
+  // Exercise all layout tracks and sparse data states without making public content.
+  const make = (id:number, category:number) => ({
+    ...study, id, path:'/post/'+id, categoryIds:[category],
+    publishedAt:'2026-12-27T12:00:00', excerpt:'مقتطف لاختبار التوزيع التحريري في الصفحة.',
+  });
+  const sources = new Map([
+    ['study-report' as const,[make(10001,15),make(10002,15),make(10003,15),make(10004,15)]],
+    ['political-analysis' as const,[make(10005,14)]],
+    ['economic-reading' as const,[make(10006,16),make(10007,16),make(10008,16)]],
+    ['opinion' as const,[make(10009,11),make(10010,11),make(10011,11),make(10012,11)]],
+    ['international-press' as const,[make(10013,9),make(10014,9),make(10015,9),make(10016,9)]],
+    ['news' as const,[make(10017,4),make(10018,4),make(10019,4),make(10020,4)]],
+  ]);
+  const plan=planHomePortal(sources);
+  const $=load(renderToStaticMarkup(createElement(JournalDesk,{plan})));
+  assert.deepEqual($('.journal-desk section').map((_,el)=>$(el).attr('aria-labelledby')).get(),[
+    'home-spotlight','home-study-report','home-political-analysis','home-opinion',
+    'home-economic-reading','home-international-press','home-news',
+  ]);
+  assert.equal($('.journal-front-grid > .journal-article--feature').length,1);
+  assert.equal($('.journal-front-grid > .journal-selection > article').length,2);
+  assert.equal($('.journal-article--feature > .journal-feature-summary').length,1);
+  assert.equal($('.journal-article--feature > .journal-media [data-media-kind="paper"]').length,1);
+  assert.equal($('.journal-market-world[data-columns="2"] > section').length,2);
+  assert.equal($('.journal-section--opinion .journal-media').length,0);
+  const paths=$('.journal-title a').map((_,el)=>$(el).attr('href')).get();
+  const expected=[...plan.spotlight.map(x=>x.article.path),...plan.sections.flatMap(x=>x.items.map(a=>a.path))];
+  assert.equal(paths.length,new Set(paths).size);
+  assert.deepEqual([...paths].sort(),[...expected].sort());
+});
+
+test('Art direction retains a single available monitoring stream and media without an excerpt', () => {
+  const lead={...study, id:9002, path:'/post/9002', excerpt:''};
+  const economy={...news,id:9003,path:'/post/9003',categoryIds:[16]};
+  const base=planHomePortal(new Map([['economic-reading',[economy]]]));
+  const plan={...base,spotlight:[{key:'study-report' as const,article:lead}]};
+  const $=load(renderToStaticMarkup(createElement(JournalDesk,{plan})));
+  assert.equal($('.journal-front .has-media:not(.has-summary)').length,1);
+  assert.equal($('.journal-feature-summary').length,0);
+  assert.equal($('.journal-media [data-media-kind="paper"]').length,1);
+  assert.equal($('.journal-market-world[data-columns="1"] > section').length,1);
+  assert.equal($('.journal-section--opinion,.journal-section--international-press').length,0);
+});

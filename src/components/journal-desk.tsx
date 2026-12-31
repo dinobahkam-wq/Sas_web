@@ -18,8 +18,10 @@ function JournalArticle({ article, product, placement }: { article: Article; pro
   const image = product === 'opinion' ? null : article.image;
   const excerpt = byline?.excerpt ?? article.excerpt;
   const showExcerpt = placement === 'feature' || placement === 'report' || placement === 'analysis' || placement === 'opinion';
+  const summary = showExcerpt && excerpt ? westernDigits(summaryForCard(excerpt, placement === 'feature' ? 210 : 145)) : null;
+  const splitSummary = placement === 'feature' || placement === 'analysis';
   return (
-    <article className={`journal-article journal-article--${placement}${image ? ' has-media' : ''}`} data-sas-reveal="card">
+    <article className={`journal-article journal-article--${placement}${image ? ' has-media' : ''}${splitSummary && summary ? ' has-summary' : ''}`} data-sas-reveal="card">
       <div className="journal-article-copy">
         {(category || date) && <div className="journal-meta">
           {category && <span className="journal-category">{westernDigits(category)}</span>}
@@ -27,8 +29,9 @@ function JournalArticle({ article, product, placement }: { article: Article; pro
         </div>}
         <h3 className="journal-title"><Link href={article.path}>{westernDigits(article.title)}</Link></h3>
         {byline && <p className="journal-byline"><bdi>{byline.name}</bdi></p>}
-        {showExcerpt && excerpt && <p className="journal-excerpt">{westernDigits(summaryForCard(excerpt, placement === 'feature' ? 230 : 145))}</p>}
+        {!splitSummary && summary && <p className="journal-excerpt">{summary}</p>}
       </div>
+      {splitSummary && summary && <p className={`journal-excerpt journal-${placement}-summary`}>{summary}</p>}
       {image && <Link className="journal-media" href={article.path} tabIndex={-1} aria-hidden="true">
         <EditorialImage image={image} articleId={article.id} eager={placement === 'feature'}/>
       </Link>}
@@ -46,7 +49,7 @@ function JournalSection({section}: {section: PortalPlan['sections'][number]}) {
   return (
     <section className={`journal-section journal-section--${key}`} aria-labelledby={id}>
       <JournalHeading id={id} title={spec.title}/>
-      <div className="journal-list">
+      <div className="journal-list" data-item-count={items.length}>
         {items.map((article, index) => <JournalArticle key={article.id} article={article} product={key}
           placement={key === 'study-report' && index === 0 ? 'report' : key === 'political-analysis' && index === 0 ? 'analysis' : key === 'opinion' ? 'opinion' : 'brief'}/>)}
       </div>
@@ -54,14 +57,14 @@ function JournalSection({section}: {section: PortalPlan['sections'][number]}) {
   );
 }
 
-/** One DOM order for readers, keyboard navigation and all responsive layouts.
- * The featured selection is the actual planHomePortal result, never invented or repeated. */
+/** One DOM order for all readers: selected work, studies, analysis, opinion,
+ * economic and international desks, then news. No CSS reordering of articles. */
 export function JournalDesk({plan}: {plan: PortalPlan}) {
   const {spotlight, sections} = plan;
   const [lead, ...support] = spotlight;
   const section = (key: PortalKey) => sections.find(item => item.key === key)!;
   const has = (key: PortalKey) => section(key).items.length > 0;
-  const middle = (['economic-reading', 'opinion', 'international-press'] as const).filter(has);
+  const reporting = (['economic-reading', 'international-press'] as const).filter(has);
   return <div className="journal-desk">
     {lead && <section className="journal-front" aria-labelledby="home-spotlight">
       <JournalHeading id="home-spotlight" title="مختارات ساس"/>
@@ -76,8 +79,11 @@ export function JournalDesk({plan}: {plan: PortalPlan}) {
       <JournalSection section={section('study-report')}/>
       <JournalSection section={section('political-analysis')}/>
     </div>}
-    {middle.length > 0 && <div className="journal-perspectives" data-columns={middle.length}>
-      {middle.map(key => <JournalSection key={key} section={section(key)}/>)}
+    {(has('opinion') || reporting.length > 0) && <div className="journal-perspectives">
+      <JournalSection section={section('opinion')}/>
+      {reporting.length > 0 && <div className="journal-market-world" data-columns={reporting.length}>
+        {reporting.map(key => <JournalSection key={key} section={section(key)}/>)}
+      </div>}
     </div>}
     <JournalSection section={section('news')}/>
   </div>;
