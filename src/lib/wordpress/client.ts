@@ -26,15 +26,26 @@ export function createWordPressClient(config:Config){
   const revalidate=config.revalidateSeconds??300;
   async function request(path:string,params:Record<string,string>,fresh=false){
     const url=new URL(path,base);for(const [key,value] of Object.entries(params)) url.searchParams.set(key,value);
-    const init:FetchOptions={method:'GET',headers:{Accept:'application/json'},signal:AbortSignal.timeout(config.timeoutMs??15000),redirect:'error'};
-    if(fresh||revalidate===0) init.cache='no-store'; else init.next={revalidate,tags:['wordpress']};
-    let response:Response;
-    try{response=await fetcher(url,init);}catch{throw new WordPressError(null,'لم نتمكن من الاتصال بمصدر المحتوى.');}
-    if(!response.ok){
-      let code:string|undefined;try{const data=await response.json();if(typeof data?.code==='string') code=data.code;}catch{/* upstream HTML or empty body */}
-      throw new WordPressError(response.status,'تعذر استرجاع المحتوى من ووردبريس.',code);
+    // An upstream proxy may return an HTML error/challenge with HTTP 200.
+    // Try once without the Next cache, never accept it as an empty JSON list.
+    // The second attempt has a smaller timeout; do not retry auth or 404 errors.
+    async function read(bypassCache=false){
+      const timeout=config.timeoutMs??15000;
+      const init:FetchOptions={method:'GET',headers:{Accept:'application/json'},signal:AbortSignal.timeout(bypassCache?Math.min(timeout,8000):timeout),redirect:'error'};
+      if(fresh||bypassCache||revalidate===0) init.cache='no-store'; else init.next={revalidate,tags:['wordpress']};
+      let response:Response;
+      try{response=await fetcher(url,init);}catch{throw new WordPressError(null,'لم نتمكن من الاتصال بمصدر المحتوى.');}
+      if(!response.ok){
+        let code:string|undefined;try{const data=await response.json();if(typeof data?.code==='string') code=data.code;}catch{/* upstream HTML or empty body */}
+        throw new WordPressError(response.status,'تعذر استرجاع المحتوى من ووردبريس.',code);
+      }
+      try{return {data:await response.json() as unknown,headers:response.headers};}
+      catch{throw new WordPressError(response.status,'استجابة المصدر ليست JSON صالحة.','invalid_json');}
     }
-    try{return {data:await response.json() as unknown,headers:response.headers};}catch{throw new WordPressError(response.status,'استجابة المصدر ليست JSON صالحة.');}
+    try{return await read();}catch(error){
+      if(error instanceof WordPressError && error.code==='invalid_json' && error.status===200)return read(true);
+      throw error;
+    }
   }
   async function getMedia(id:number){
     checkedInt(id,1,Number.MAX_SAFE_INTEGER,'media ID');

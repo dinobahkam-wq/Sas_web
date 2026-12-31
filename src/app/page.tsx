@@ -1,7 +1,9 @@
 import { wordpress } from '@/lib/wordpress/server';
 import { editorialProducts } from '@/lib/editorial-products';
 import { productIcons } from '@/lib/editorial-identity';
-import { planHomePortal, portalKeys, type PortalKey } from '@/lib/home-portal';
+import { planHomePortal, type PortalKey } from '@/lib/home-portal';
+import { loadHomePortal } from '@/lib/home-source';
+import { formatDate } from '@/lib/format';
 import { ArticleCard } from '@/components/article-card';
 import { HomeIdentity } from '@/components/home-identity';
 import { SectionHeader } from '@/components/section-header';
@@ -31,18 +33,23 @@ function HomeSection({section}:{section:PortalSection}){
 }
 
 export default async function Home() {
-  const entries=await Promise.all(portalKeys.map(async key=>[key,
-    (await wordpress.listPosts({categoryIds:editorialProducts[key].categoryIds,perPage:key==='news'?10:6})).items
-  ] as const));
-  const plan=planHomePortal(new Map(entries));
+  const preview = process.env.NODE_ENV === 'development' && process.env.SAS_WEB_PREVIEW === '1'
+    ? (await import('@/lib/wordpress/journal-preview')).getJournalPreview() : null;
+  const {plan,failed}=preview ? {plan:preview.plan,failed:[] as PortalKey[]} : await loadHomePortal(wordpress.listPosts);
+  // Never expose upstream bodies or user credentials. This is explicit status,
+  // not a silent substitution of unavailable sections with mock content.
+  if(failed.length)console.warn('SAS homepage unavailable products:',failed.join(','));
+  const notice=preview ? <p className="home-data-notice" role="status">معاينة تصميم محلية — محتوى محفوظ في {formatDate(preview.capturedAt)}، وليس بثًا حيًا.</p>
+    : failed.length ? <p className="home-data-notice" role="status">تعذر تحديث بعض الأقسام ({failed.map(key=>editorialProducts[key].title).join('، ')}). تظهر المواد المتاحة. <a href="/">إعادة المحاولة</a></p> : null;
   if (process.env.SAS_WEB_DESIGN !== 'legacy') {
-    return <div className="sas-journal"><HomeIdentity/><JournalDesk plan={plan}/></div>;
+    return <div className="sas-journal"><HomeIdentity/>{notice}<JournalDesk plan={plan}/></div>;
   }
   const {spotlight,sections}=plan;
   const section=(key:PortalKey)=>sections.find(item=>item.key===key)!;
   return <div className="home-portal">
     <HomeIdentity/>
     <div className="container portal-content">
+      {notice}
       {spotlight.length>0&&<section className="portal-spotlight" aria-labelledby="home-spotlight">
         <SectionHeader icon="spotlight" id="home-spotlight" title="مختارات ساس" accent="gold" artwork="spotlight"/>
         <div className="portal-spotlight-grid" role="region" aria-labelledby="home-spotlight" tabIndex={0}>

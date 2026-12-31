@@ -65,3 +65,21 @@ test('category pagination is preserved',async()=>{
  }});
  assert.deepEqual((await client.listCategories()).map(c=>c.id),[1,2]);
 });
+
+test('HTTP 200 with HTML is retried once without cache, then parses actual JSON',async()=>{
+ let requests=0;
+ const client=createWordPressClient({base,origin,fetcher:async(_input,init)=>{
+   requests++;
+   if(requests===1)return new Response('<html>upstream temporary error</html>',{status:200,headers:{'Content-Type':'text/html'}});
+   assert.equal(init?.cache,'no-store');
+   return json([study]);
+ }});
+ assert.equal((await client.listPosts()).items[0].id,5934);
+ assert.equal(requests,2);
+});
+test('repeated HTTP 200 non-JSON stays an explicit failure; never loops or pretends empty',async()=>{
+ let requests=0;
+ const client=createWordPressClient({base,origin,fetcher:async()=>{requests++;return new Response('not JSON',{status:200});}});
+ await assert.rejects(()=>client.listPosts(),(e:unknown)=>e instanceof WordPressError&&e.status===200&&e.code==='invalid_json');
+ assert.equal(requests,2);
+});

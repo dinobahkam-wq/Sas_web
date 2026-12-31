@@ -202,3 +202,15 @@
   .journal-article { break-inside: avoid; }
   .journal-selection, .journal-perspectives .journal-section + .journal-section { border-inline-start: 0; padding-inline-start: 0; }
 }
+
+/* Explicit status for partial live results or local design-only data. */
+.home-data-notice {
+  margin: 14px 0 0;
+  padding: 9px 12px;
+  border-inline-start: 3px solid var(--sas-teal-dark);
+  background: var(--sas-wash);
+  color: var(--sas-ink);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.home-data-notice a { color: var(--sas-teal-dark); text-decoration: underline; }

@@ -22,6 +22,8 @@
 
 - SAS Journal V1 is an owner-authorized, independent implementation experiment departing from the old homepage composition; see docs/SAS_JOURNAL_V1.md. For this branch only, Journal is the default; retain the original V2.1 composition under SAS_WEB_DESIGN=legacy. Preserve the actual data plan, exact original logos/fonts/map dataset, accessibility, old routes, and navigation behavior. No new dependencies, generated images, automatic 21st integration or unapproved background effects. Wait for the owner's visual acceptance on mobile and desktop before further redesign, merge or deployment.
 
+- Journal Resilience V1: see docs/SAS_JOURNAL_RESILIENCE_V1.md. Preserve WordPress as the only live content source. Retry HTTP 200 invalid JSON once without cache, retain successful homepage products and disclose failures. The explicit development-only SAS_WEB_PREVIEW=1 flag uses a small normalized public homepage snapshot; never silently fallback in production, publish raw responses, include account IDs or private material, or replace original image sources. No UI redesign or hosting changes in this fix.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
