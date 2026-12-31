@@ -10,20 +10,24 @@ export function useReadingProgress(pathname: string) {
     let activeBar: HTMLElement | null = null;
     let activeArticle: HTMLElement | null = null;
     let activeId: string | undefined;
+    let activeGauge: HTMLElement | null = null;
     let release: (() => void) | undefined;
     function sync() {
       const bar = root!.querySelector<HTMLElement>('.sas-reading-progress[data-reading-article]');
       const article = root!.querySelector<HTMLElement>('#sas-reading-article');
       const id = bar?.dataset.readingArticle;
-      if (bar === activeBar && article === activeArticle && id === activeId) return;
+      const gauge = article?.querySelector<HTMLElement>('.reading-gauge') ?? null;
+      if (bar === activeBar && article === activeArticle && id === activeId && gauge === activeGauge) return;
       release?.();
       release = undefined;
       activeBar = bar;
       activeArticle = article;
       activeId = id;
+      activeGauge = gauge;
       if (!bar || !article || !id) return;
       let frame = 0;
       let last = -1;
+      const number = gauge?.querySelector<HTMLElement>('[data-reading-number]');
       function update() {
         frame = 0;
         const rect = article!.getBoundingClientRect();
@@ -33,6 +37,12 @@ export function useReadingProgress(pathname: string) {
         if (last !== percent) {
           last = percent;
           bar!.setAttribute('aria-valuenow', String(percent));
+          if(gauge&&number){
+            gauge.style.setProperty('--stroke-percent', String(percent));
+            // Update only at real integer thresholds, not every scroll frame.
+            number.textContent = String(percent);
+            gauge.dataset.ready = 'true';
+          }
         }
         bar!.dataset.ready = 'true';
       }
@@ -52,6 +62,11 @@ export function useReadingProgress(pathname: string) {
         delete bar.dataset.ready;
         bar.style.removeProperty('--reading-progress');
         bar.setAttribute('aria-valuenow', '0');
+        if(gauge&&number){
+          delete gauge.dataset.ready;
+          gauge.style.removeProperty('--stroke-percent');
+          number.textContent='0';
+        }
       };
     }
     sync();

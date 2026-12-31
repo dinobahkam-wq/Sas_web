@@ -8,7 +8,8 @@ import './motion.css';
 import './section-artwork.css';
 import './journal.css';
 import './editorial-experience.css';
-import { editorialExperienceEnabled } from '@/lib/editorial-experience';
+import './interaction-polish.css';
+import { editorialExperienceEnabled,polishedExperienceEnabled } from '@/lib/editorial-experience';
 
 // The original brand font binaries are bundled with the application.
 const tajaribTaweel = localFont({
@@ -60,7 +61,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ar" dir="rtl" className={[tajaribTaweel.variable, thmanyahSans.variable, notoSansArabic.variable].join(' ')}>
-      <body className={process.env.SAS_WEB_DESIGN === 'legacy' ? undefined : editorialExperienceEnabled() ? 'sas-journal-theme sas-experience-theme' : 'sas-journal-theme'}>
+      <body className={process.env.SAS_WEB_DESIGN === 'legacy' ? undefined : editorialExperienceEnabled() ? ('sas-journal-theme sas-experience-theme'+(polishedExperienceEnabled()?' sas-interaction-polish':'')) : 'sas-journal-theme'}>
         <a className="skip" href="#main">
           انتقل إلى المحتوى
         </a>

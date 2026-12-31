@@ -139,6 +139,12 @@ test('actual study and news render the correct templates and documents on the se
     assert.equal(study('.reading-edition .edition-document-resources .document-links').length,1);
     assert.equal(study('.reading-edition .edition-reading-grid .article-body').length,1);
     assert.equal(study('.reading-edition h1').length,1);
+    if(study('body.sas-interaction-polish').length){
+      assert.equal(study('.reading-navigator a[href="#sas-article-title"]').length,1);
+      assert.equal(study('.reading-gauge[data-ready]').length,0);
+      assert.equal(study('.reading-edition #sas-article-title').length,1);
+      assert.equal(study('.reading-navigator').parents('#sas-reading-article').length,1);
+    }
   }
   assert.equal(study('.sas-reading-progress[role=progressbar]').length,1);
   assert.equal(study('.sas-reading-progress').attr('aria-valuenow'),'0');

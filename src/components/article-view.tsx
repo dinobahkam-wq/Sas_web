@@ -11,10 +11,11 @@ import { CopyArticleLink } from './article-actions';
 import { ArticleCard } from './article-card';
 import { EditorialImage } from './editorial-image';
 import { ReadingProgress } from './reading-progress';
-import { editorialExperienceEnabled } from '@/lib/editorial-experience';
+import { editorialExperienceEnabled,polishedExperienceEnabled } from '@/lib/editorial-experience';
 import { prepareReadingEdition } from '@/lib/reading-edition';
 import { opinionByline } from '@/lib/editorial-byline';
 import { IndexEntry } from './editorial-index';
+import { ReadingNavigator } from './reading-navigator';
 
 function FeaturedImage({article,cover=false}:{article:Article;cover?:boolean}){
   const image=article.image;
@@ -96,6 +97,7 @@ function ReadingEdition({article,related}:{article:Article;related:Article[]}){
   const byline=opinionByline(article);
   const {html,headings}=prepareReadingEdition(article.bodyHtml);
   const hasContents=headings.length>1;
+  const polish=polishedExperienceEnabled();
   return <div className={'article-page reading-edition'+(hasDocuments?' document-page':'')}>
     <ReadingProgress articleId={article.id}/>
     <article id="sas-reading-article" className="article-shell" data-editorial-tone={tone}>
@@ -105,10 +107,10 @@ function ReadingEdition({article,related}:{article:Article;related:Article[]}){
           {category&&(section?<Link href={'/'+section.slug}><CategoryPill category={category}/></Link>:<CategoryPill category={category}/>)}
           <DatePill publishedAt={article.publishedAt}/>
         </div>
-        <h1 className="page-title article-title">{westernDigits(article.title)}</h1>
+        <h1 className="page-title article-title" id={polish?"sas-article-title":undefined} tabIndex={polish?-1:undefined}>{westernDigits(article.title)}</h1>
         <div className="article-toolbar">
           <div className="article-meta">{byline?<strong>{westernDigits(byline.name)}</strong>:article.publisher&&<span>نُشرت بواسطة: {westernDigits(article.publisher)}</span>}</div>
-          <CopyArticleLink url={shareUrl}/>
+          <CopyArticleLink key={shareUrl} url={shareUrl} polish={polish}/>
         </div>
       </header>
       {hasDocuments?<div className="document-layout edition-document-layout">
@@ -116,8 +118,9 @@ function ReadingEdition({article,related}:{article:Article;related:Article[]}){
           <FeaturedImage article={article} cover/><Documents article={article}/>
         </aside>
       </div>:<FeaturedImage article={article}/>}
+      {polish&&html&&<ReadingNavigator hasContents={hasContents}/>}
       <div className={'edition-reading-grid'+(hasContents?' with-contents':'')}>
-        {hasContents&&<nav className="edition-contents" aria-label="محتويات المادة"><details open={headings.length<=7}>
+        {hasContents&&<nav className="edition-contents" id={polish?"sas-article-contents":undefined} tabIndex={polish?-1:undefined} aria-label="محتويات المادة"><details open={headings.length<=7}>
           <summary>محتويات المادة</summary><ol>{headings.map(heading=><li key={heading.id} data-level={heading.level}><a href={'#'+heading.id}>{heading.text}</a></li>)}</ol>
         </details></nav>}
         <div className="article-reading">{html?<div className="article-body" dangerouslySetInnerHTML={{__html:html}}/>:<p className="notice">لا يوجد نص منشور لهذه المادة.</p>}</div>

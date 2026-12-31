@@ -45,3 +45,5 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+- SAS Editorial Experience V1 was visually accepted by the owner on 2026-12-31 at 339e63e28f6a2716a80f2388c0c21292c16666e9. SAS Interaction Polish V1 is a separate owner-authorized experiment based on that commit. Preserve reading hierarchy, site routes, source content, and approved responsive layout; selectively adapt Magic UI's circular progress and Affect UI's copy feedback, preserve MIT notices, and calibrate browser-native motion with the dev-only bezier-easing package. No new runtime libraries, glass, drag interfaces, perpetual effects, or artificial counters. Use SAS_WEB_MOTION=classic to restore the accepted interaction policy. Keep SAS_WEB_DESIGN=journal-v1 and legacy intact. See docs/SAS_INTERACTION_POLISH_V1.md; visual approval is still required, and no merge/deploy is authorized.

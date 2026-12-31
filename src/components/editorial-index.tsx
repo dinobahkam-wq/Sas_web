@@ -16,7 +16,7 @@ export function IndexEntry({article, mode, feature=false, preferredCategoryIds=[
   const byline = opinionByline(article);
   const image = mode !== 'opinion' && article.image;
   const summary = mode !== 'news' && mode !== 'visual' && (byline?.excerpt ?? article.excerpt);
-  return <article className={'index-entry'+(feature?' index-feature':'')+(image?' has-media':'')} data-editorial-tone={tone}>
+  return <article className={'index-entry'+(feature?' index-feature':'')+(image?' has-media':'')} data-editorial-tone={tone} data-sas-reveal="polish">
     <div className="index-copy">
       <div className="index-meta card-meta-row"><CategoryPill category={categoryLabelFor(article.categoryIds,preferredCategoryIds)}/><DatePill publishedAt={article.publishedAt}/></div>
       <Heading className="index-title"><Link href={article.path}>{westernDigits(article.title)}</Link></Heading>

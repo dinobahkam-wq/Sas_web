@@ -1,0 +1,139 @@
+/* SAS Interaction Polish V1 — original editorial surfaces, restrained motion.
+   The accepted Experience V1 is retained by SAS_WEB_MOTION=classic. */
+.sas-interaction-polish {
+  --sas-motion-fast: 130ms;
+  --sas-motion-standard: 230ms;
+  --sas-motion-ease: cubic-bezier(.22,.78,.28,1);
+  --sas-polish-response: cubic-bezier(.25,.8,.25,1);
+  --sas-polish-settle: cubic-bezier(.35,0,.2,1);
+}
+/* In-flow sticky reading controls: no floating overlay at the bottom of the phone. */
+.sas-interaction-polish .reading-navigator {
+  position: sticky;
+  inset-block-start: 3px;
+  z-index: 20;
+  width: min(100%, 900px);
+  margin: 0 auto 26px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px 12px;
+  padding: 5px 12px;
+  min-block-size: 57px;
+  background: var(--sas-bg);
+  border-block: 1px solid var(--edition-rule);
+  color: var(--sas-teal-dark);
+}
+.sas-interaction-polish .reading-gauge {
+  --stroke-percent: 0;
+  display: grid;
+  grid-template-columns: 40px auto;
+  align-items: center;
+  gap: 0 8px;
+  min-inline-size: 0;
+  font-size: 12px;
+  font-weight: 500;
+  visibility: hidden;
+}
+.sas-interaction-polish .reading-gauge[data-ready="true"] { visibility: visible; }
+.sas-interaction-polish .reading-gauge-ring { grid-column: 1; grid-row: 1; width: 40px; height: 40px; }
+.sas-interaction-polish .reading-gauge-track { stroke: #d8ded5; }
+.sas-interaction-polish .reading-gauge-value {
+  stroke: var(--sas-teal-dark);
+  stroke-dasharray: calc(var(--stroke-percent) * var(--percent-to-px)) var(--circumference);
+  transform: rotate(-90deg);
+  transform-origin: center;
+}
+.sas-interaction-polish .reading-gauge-value-text {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: center;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.sas-interaction-polish .reading-gauge-label { grid-column: 2; grid-row: 1; }
+.sas-interaction-polish .reading-navigator-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px 8px;
+}
+.sas-interaction-polish .reading-navigator-links a {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  min-block-size: 44px;
+  padding-inline: 7px;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.sas-interaction-polish .reading-navigator-links a:is(:hover,:focus-visible) { background: var(--edition-teal-wash); text-decoration: underline; text-underline-offset: 3px; }
+.sas-interaction-polish .reading-navigator-links .editorial-icon { flex: none; width: 16px; height: 16px; }
+.sas-interaction-polish #sas-article-title { scroll-margin-top: 16px; }
+.sas-interaction-polish :is(#sas-article-contents,.article-body h2,.article-body h3) { scroll-margin-top: 86px; }
+.sas-interaction-polish .polish-copy { gap: 7px; min-inline-size: 145px; }
+.sas-interaction-polish .polish-copy .editorial-icon { width: 17px; height: 17px; flex: none; }
+.sas-interaction-polish .polish-copy[data-copy-state="copied"] {
+  background: var(--edition-teal-wash);
+  color: var(--sas-teal-dark);
+  border-color: var(--sas-teal-dark);
+}
+.sas-interaction-polish .article-copy input { max-inline-size: 100%; min-width: 0; }
+.sas-interaction-polish .archive-search-form :is(input,select):focus { border-color: var(--sas-teal-dark); }
+.sas-interaction-polish :is(.category-navigation,.edition-contents) summary:focus-visible { outline: 2px solid var(--sas-teal); outline-offset: 3px; }
+.sas-interaction-polish :is(.journal-title,.index-title) a { text-decoration-line: underline; text-decoration-thickness: 1px; text-decoration-color: transparent; text-underline-offset: .2em; }
+.sas-interaction-polish :is(.journal-title,.index-title) a:is(:hover,:focus-visible) { color: var(--sas-teal-dark); text-decoration-color: currentColor; }
+/* Use real photos only, inside an existing approved crop slot. */
+@media (prefers-reduced-motion: no-preference) {
+  .sas-interaction-polish .reading-gauge-value { transition: stroke-dasharray 110ms var(--sas-polish-response); }
+  .sas-interaction-polish :is(.journal-title,.index-title) a {
+    transition: color var(--sas-motion-fast) var(--sas-polish-response), text-decoration-color var(--sas-motion-fast) var(--sas-polish-response);
+  }
+  .sas-interaction-polish :is(.archive-search-form input,.archive-search-form select,.archive-cats a,.archive-pagination a,.about-section-list a,.reading-navigator-links a) {
+    transition: background-color var(--sas-motion-fast) var(--sas-polish-response), border-color var(--sas-motion-fast) var(--sas-polish-response), color var(--sas-motion-fast) var(--sas-polish-response);
+  }
+  .sas-interaction-polish :is(.header-social,.mobile-menu-btn,.mobile-search-btn,.outline-button,.document-action,.archive-search-form button) {
+    transition: background-color var(--sas-motion-fast) var(--sas-polish-response), border-color var(--sas-motion-fast) var(--sas-polish-response), color var(--sas-motion-fast) var(--sas-polish-response), transform 100ms var(--sas-polish-response);
+  }
+  .sas-interaction-polish :is(.header-social,.mobile-menu-btn,.mobile-search-btn,.outline-button,.document-action,.archive-search-form button):active { transform: translateY(1px); }
+  .sas-interaction-polish .polish-copy[data-copy-state="copied"] .editorial-icon { animation: sas-polish-confirm 190ms var(--sas-polish-response) both; }
+  .sas-interaction-polish :is(.category-navigation details[open] > .archive-cats,.edition-contents details[open] > ol) {
+    animation: sas-polish-disclosure 180ms var(--sas-polish-settle);
+  }
+  @media (max-width: 860px) {
+    .sas-interaction-polish .mobile-drawer.open .mobile-nav-links { animation: sas-polish-disclosure 210ms var(--sas-motion-ease); }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .sas-interaction-polish .index-entry:not(.index-feature) .index-media [data-media-kind="photo"][data-fit-compact="cover"] img,
+    .sas-interaction-polish .journal-article:not(.journal-article--feature) .journal-media [data-media-kind="photo"][data-fit-compact="cover"] img {
+      transition: transform 290ms var(--sas-motion-ease);
+    }
+    .sas-interaction-polish .edition-index:not([data-index-mode="visual"]) .index-entry:not(.index-feature):hover .index-media [data-media-kind="photo"][data-fit-compact="cover"] img,
+    .sas-interaction-polish .journal-article:not(.journal-article--feature):hover .journal-media [data-media-kind="photo"][data-fit-compact="cover"] img { transform: scale(1.018); }
+  }
+}
+@keyframes sas-polish-confirm {
+  from { opacity: .6; transform: scale(.82); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes sas-polish-disclosure {
+  from { opacity: .88; transform: translateY(-3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (max-width: 379px) {
+  .sas-interaction-polish .reading-navigator { padding-inline: 5px; gap: 4px; }
+  .sas-interaction-polish .reading-gauge { gap: 0 4px; }
+  .sas-interaction-polish .reading-navigator-links { gap: 2px; }
+  .sas-interaction-polish .reading-navigator-links a { padding-inline: 4px; font-size: 12px; }
+  .sas-interaction-polish .reading-navigator-links .editorial-icon { width: 14px; height: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+}
+@media print {
+  .sas-interaction-polish .reading-navigator { display: none; }
+}

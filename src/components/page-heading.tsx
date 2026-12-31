@@ -12,7 +12,7 @@ export function Breadcrumbs({parents=[],current}:{parents?:Crumb[];current:strin
 }
 
 export function PageHeading({title,parents=[],description,icon}:{title:string;parents?:Crumb[];description?:string;icon?:EditorialIconName}){
-  return <header className="inner-heading">
+  return <header className="inner-heading" data-sas-reveal="polish">
     <Breadcrumbs parents={parents} current={title}/>
     <h1 className="page-title">{icon&&<EditorialIcon name={icon}/>}<span>{westernDigits(title)}</span></h1>
     {description&&<p className="inner-description">{westernDigits(description)}</p>}

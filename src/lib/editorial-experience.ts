@@ -1,6 +1,10 @@
 export function editorialExperienceEnabled(mode = process.env.SAS_WEB_DESIGN) {
   return mode !== 'legacy' && mode !== 'journal-v1';
 }
+// Explicit opt-out restores the visually accepted fourth stage; earlier modes retain their prior UI.
+export function polishedExperienceEnabled(mode = process.env.SAS_WEB_DESIGN, motion = process.env.SAS_WEB_MOTION) {
+  return editorialExperienceEnabled(mode) && mode !== 'experience-v1' && motion !== 'classic';
+}
 export type IndexMode = 'research'|'analysis'|'opinion'|'news'|'visual'|'list'|'search';
 export function indexMode(path: string, ids: readonly number[] = [], textOnly = false): IndexMode {
   if (path === '/search') return 'search';

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { motion } from '@/lib/motion';
+import { motion,polishedMotion } from '@/lib/motion';
 
 // Adapted from SAS_Platform/src/components/sas-public-scroll-reveal.tsx
 // (482e8da2578793f8e4de994f4f102d63aecce9af). Unlike the legacy broad selector
@@ -14,6 +14,8 @@ export function useSasMotion(pathname: string) {
   useEffect(() => {
     const root = document.getElementById('main');
     if (!root || !('IntersectionObserver' in window) || typeof Element.prototype.animate !== 'function') return;
+    const polished = document.body.classList.contains('sas-interaction-polish');
+    const policy = polished ? polishedMotion : motion;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const print = window.matchMedia('print');
     const allowed = () => !reduced.matches && !print.matches && !document.hidden;
@@ -31,7 +33,7 @@ export function useSasMotion(pathname: string) {
     function animate(element: HTMLElement, frames: Keyframe[], duration: number, id: string) {
       if (!allowed() || stopped || !element.isConnected) return;
       finish(element);
-      const animation = element.animate(frames, { duration, easing: motion.easing, fill: 'none' });
+      const animation = element.animate(frames, { duration, easing: policy.easing, fill: 'none' });
       animation.id = id;
       active.set(element, animation);
       const done = () => { if (active.get(element) === animation) active.delete(element); };
@@ -41,17 +43,17 @@ export function useSasMotion(pathname: string) {
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
         const element = entry.target as HTMLElement;
-        if (!entry.isIntersecting || entry.intersectionRatio < motion.revealThreshold) continue;
+        if (!entry.isIntersecting || entry.intersectionRatio < policy.revealThreshold) continue;
         observer.unobserve(element);
         observed.delete(element);
         seen.add(element);
         if (!allowed() || element.closest(noReveal) || element.contains(document.activeElement)) continue;
         animate(element, [
-          { opacity: motion.revealOpacity, transform: `translateY(${motion.revealOffset}px)` },
+          { opacity: policy.revealOpacity, transform: `translateY(${policy.revealOffset}px)` },
           { opacity: 1, transform: 'translateY(0)' },
-        ], motion.revealDuration, 'sas-scroll-reveal');
+        ], policy.revealDuration, 'sas-scroll-reveal');
       }
-    }, { threshold: motion.revealThreshold, rootMargin: '0px 0px -2% 0px' });
+    }, { threshold: policy.revealThreshold, rootMargin: '0px 0px -2% 0px' });
 
     function scan() {
       frame = 0;
@@ -65,7 +67,7 @@ export function useSasMotion(pathname: string) {
         previousRoute.current = route;
         cancelAll();
         seen = new WeakSet<Element>();
-        if (entering) animate(root!, [{ opacity: motion.pageOpacity }, { opacity: 1 }], motion.pageDuration, 'sas-page-entry');
+        if (entering) animate(root!, [{ opacity: policy.pageOpacity }, { opacity: 1 }], policy.pageDuration, 'sas-page-entry');
       }
       // Removed/filtered results cannot accumulate observer references.
       for (const element of observed) if (!root!.contains(element)) {
@@ -74,7 +76,7 @@ export function useSasMotion(pathname: string) {
       for (const element of active.keys()) if (!root!.contains(element) && element !== root) finish(element);
       if (!allowed()) return;
       for (const element of root!.querySelectorAll<HTMLElement>(selector)) {
-        if (seen.has(element) || observed.has(element) || element.closest(noReveal)) continue;
+        if ((!polished && element.dataset.sasReveal === 'polish') || seen.has(element) || observed.has(element) || element.closest(noReveal)) continue;
         // A heading or a card is a leaf animation target, never an animated subtree within another target.
         if (element.parentElement?.closest(selector)) continue;
         const rect = element.getBoundingClientRect();
@@ -114,7 +116,14 @@ export function useSasMotion(pathname: string) {
       finish(root!);
     }
     scan();
-    const mutations = new MutationObserver(schedule);
+    const mutations = new MutationObserver(records => {
+      // Reading percentage updates originate in an aria-hidden gauge. They must
+      // not trigger a new editorial scan on every integer scroll threshold.
+      if (records.some(record => {
+        const element = record.target instanceof Element ? record.target : record.target.parentElement;
+        return !element?.closest('.reading-gauge');
+      })) schedule();
+    });
     mutations.observe(root, { childList: true, subtree: true, characterData: true });
     reduced.addEventListener('change', preferenceChanged);
     print.addEventListener('change', preferenceChanged);
