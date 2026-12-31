@@ -11,3 +11,10 @@ coverage/
 .DS_Store
 public/fonts/
 .local-fonts/
+
+# Project-local copies managed by SAS Design Toolkit (sources pinned as submodules)
+/.agents/skills/hallmark/
+/.agents/skills/unslop/
+/.agents/skills/hairline-create/
+/.agents/skills/hairline-adopt/
+/.agents/skills/.sas-stage-*/

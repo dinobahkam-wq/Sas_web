@@ -1,0 +1,22 @@
+{
+  "name": "sas-design-toolkit",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "astryx": "astryx",
+    "21st": "21st"
+  },
+  "dependencies": {
+    "@21st-dev/cli": "2.0.12",
+    "@astryxdesign/cli": "0.7.36",
+    "@astryxdesign/core": "0.7.36",
+    "@astryxdesign/theme-neutral": "0.7.36",
+    "@lucasmarkes/hairline": "0.5.1",
+    "@stylexjs/stylex": "0.19.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}

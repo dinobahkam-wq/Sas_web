@@ -1,0 +1,12 @@
+[submodule ".design-toolkit/upstream/hallmark"]
+	path = .design-toolkit/upstream/hallmark
+	url = https://github.com/Nutlope/hallmark.git
+	shallow = true
+[submodule ".design-toolkit/upstream/unslop"]
+	path = .design-toolkit/upstream/unslop
+	url = https://github.com/heydamir/unslop.git
+	shallow = true
+[submodule ".design-toolkit/upstream/hairline"]
+	path = .design-toolkit/upstream/hairline
+	url = https://github.com/lucasmarkes/hairline.git
+	shallow = true
