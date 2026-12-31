@@ -1,0 +1,141 @@
+/* SAS Motion System V1 — the paper/ink interface remains identical at rest.
+   CSS-only interactions; page/scroll entrance is enhanced by sas-motion.tsx. */
+:root {
+  --sas-motion-fast: 160ms;
+  --sas-motion-standard: 240ms;
+  --sas-motion-ease: cubic-bezier(.22, 1, .36, 1);
+}
+
+/* Desktop navigation: keep the real active link/underline before JS or when
+   an indicator cannot be measured. Do not change the approved nav geometry. */
+.nav-list { position: relative; }
+.nav-list::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: var(--sas-nav-y, 0px);
+  width: var(--sas-nav-width, 0px);
+  height: 2px;
+  background: var(--sas-teal);
+  transform: translateX(var(--sas-nav-x, 0px));
+  pointer-events: none;
+  visibility: hidden;
+}
+.nav-list[data-indicator-ready="true"]::after { visibility: visible; }
+.nav-list[data-indicator-ready="true"] a[aria-current="page"] {
+  border-block-end-color: transparent;
+}
+.nav-list a:focus-visible { outline-offset: -2px; }
+
+/* Same in-flow, two-column drawer. Grid interpolates the measured height;
+   inert + aria-hidden remove all closed controls from keyboard/AT access. */
+@media (max-width: 860px) {
+  .mobile-drawer,
+  .mobile-drawer.open {
+    display: grid;
+    grid-template-rows: 0fr;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .mobile-drawer.open {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+  .mobile-drawer-panel { min-block-size: 0; overflow: hidden; }
+  .mobile-drawer-panel > .container {
+    padding-block: 16px 20px;
+    border-block-start: 1px solid var(--sas-line);
+  }
+  .mobile-nav-links a:focus-visible { outline-offset: -2px; }
+  .mobile-nav-links a[aria-current="page"] { color: var(--sas-teal-dark); }
+}
+@media (min-width: 861px) {
+  .mobile-drawer, .mobile-drawer.open { display: none; }
+}
+
+/* Neutralize the pre-V2 global image hover rule explicitly; the scoped
+   landscape rule below is the only permitted zoom. */
+.editorial-card .card-media .media-artwork .card-image {
+  transform: none;
+  transition: none;
+}
+
+/* Functional, non-animated reading progress; no viewport/layout reservation. */
+.sas-reading-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 3px;
+  z-index: 40;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--sas-teal) 10%, var(--sas-bg));
+  visibility: hidden;
+}
+.sas-reading-progress[data-ready="true"] { visibility: visible; }
+.sas-reading-progress > span {
+  display: block;
+  height: 100%;
+  background: var(--sas-teal);
+  transform: scaleX(var(--reading-progress, 0));
+  transform-origin: right center;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nav-list[data-indicator-ready="true"]::after {
+    transition: transform var(--sas-motion-standard) var(--sas-motion-ease),
+      width var(--sas-motion-standard) var(--sas-motion-ease);
+  }
+  .card-title .title-ink {
+    transition: background-color var(--sas-motion-fast) ease, color var(--sas-motion-fast) ease;
+  }
+  .section-more .editorial-icon {
+    transition: transform var(--sas-motion-fast) var(--sas-motion-ease);
+  }
+  .section-more:focus-visible .editorial-icon { transform: translateX(-2px); }
+  .section-more, .header-social, .mobile-menu-btn, .mobile-search-btn,
+  .outline-button, .document-action {
+    transition: background-color var(--sas-motion-fast) ease,
+      border-color var(--sas-motion-fast) ease, color var(--sas-motion-fast) ease;
+  }
+  @media (max-width: 860px) {
+    .mobile-drawer {
+      transition: grid-template-rows var(--sas-motion-standard) var(--sas-motion-ease),
+        opacity var(--sas-motion-fast) ease,
+        visibility 0s linear var(--sas-motion-standard);
+    }
+    .mobile-drawer.open { transition-delay: 0s; }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .section-more:hover .editorial-icon { transform: translateX(-2px); }
+    /* Only already-approved landscape crop previews: never scale documents,
+       portraits, maps, unknown media or full-size reading images. The 95%
+       preview slot margin safely contains the 2.5% zoom. */
+    .editorial-card:not(.variant-row) .card-media [data-media-kind="photo"][data-fit-wide="cover"] .card-image,
+    .editorial-card.variant-row .card-media [data-media-kind="photo"][data-fit-compact="cover"] .card-image {
+      transition: transform 300ms var(--sas-motion-ease);
+    }
+    .editorial-card:not(.variant-row):hover .card-media [data-media-kind="photo"][data-fit-wide="cover"] .card-image,
+    .editorial-card.variant-row:hover .card-media [data-media-kind="photo"][data-fit-compact="cover"] .card-image {
+      transform: scale(1.025);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce), print {
+  .nav-list a, .nav-list::after, .mobile-drawer, .mobile-drawer.open,
+  .card-title .title-ink, .section-more, .section-more .editorial-icon,
+  .header-social, .mobile-menu-btn, .mobile-search-btn, .outline-button,
+  .document-action, .search-form, .search-form button, .card-media .card-image {
+    transition: none !important;
+  }
+  .editorial-card .card-media .card-image, .section-more .editorial-icon {
+    transform: none !important;
+  }
+}
+@media print {
+  .sas-reading-progress { display: none !important; }
+}

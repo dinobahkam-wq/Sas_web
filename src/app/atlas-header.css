@@ -1,0 +1,115 @@
+/* SAS Atlas Masthead V1. Homepage identity only, with the original map and
+   whole-phrase reveal. The site navigation and accepted editorial body stay intact. */
+.sas-journal .home-identity--atlas .home-identity-inner {
+  position: relative;
+  isolation: isolate;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr);
+  align-items: center;
+  gap: clamp(12px, 3vw, 48px);
+  min-height: 0;
+  padding: clamp(14px, 2vw, 28px) clamp(10px, 2.8vw, 36px);
+  border-block-end: 1px solid var(--journal-rule);
+}
+/* A quiet cartographic grid, confined to the map side of the masthead.
+   It is purely decorative, not a coordinate grid or a distance scale. */
+.sas-journal .home-identity--atlas .home-identity-inner::before {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+  inset-block: 0;
+  inset-inline: 48% 0;
+  background-image:
+    linear-gradient(to bottom, rgb(3 105 106 / .055) 1px, transparent 1px),
+    linear-gradient(to right, rgb(3 105 106 / .055) 1px, transparent 1px);
+  background-size: 30px 30px;
+  mask-image: radial-gradient(ellipse at center, #000 8%, transparent 78%);
+}
+.sas-journal .home-identity--atlas .home-identity-copy {
+  justify-self: stretch;
+  padding: 0;
+  min-inline-size: 0;
+  text-align: center;
+}
+.sas-journal .home-identity--atlas #home-identity-heading {
+  font-family: var(--sas-font-sans);
+  font-size: clamp(34px, 4.35vw, 62px);
+  line-height: 1.38;
+  letter-spacing: -0.015em;
+  margin: 0;
+}
+.sas-journal .home-identity--atlas .regional-slogan-segment {
+  white-space: nowrap;
+  max-width: 100%;
+  font-weight: 700;
+  color: var(--sas-ink);
+}
+.sas-journal .home-identity--atlas .regional-slogan-second {
+  font-weight: 300;
+  color: var(--sas-teal-dark);
+}
+.sas-journal .home-identity--atlas .home-identity-edition-tag {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--sas-muted);
+  font: 500 clamp(13px, 1.15vw, 15.5px)/1.6 var(--sas-font-sans);
+  margin: 12px 0 0;
+  padding-block-start: 10px;
+}
+.sas-journal .home-identity--atlas .home-identity-edition-tag::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 50%;
+  transform: translateX(50%);
+  width: 56px;
+  height: 2px;
+  background: linear-gradient(to left, var(--sas-teal-dark), var(--sas-gold));
+  border-radius: 999px;
+}
+.sas-journal .home-identity--atlas .home-identity-graphic {
+  padding: 0;
+  align-self: center;
+  justify-self: stretch;
+}
+.sas-journal .home-identity--atlas .regional-identity-map {
+  width: min(100%, 416px);
+  height: auto;
+  max-height: none;
+  max-block-size: none;
+}
+.sas-journal .home-identity--atlas .regional-map-land { fill: #567c73; }
+.sas-journal .home-identity--atlas .regional-map-yemen { fill: #d5e9e3; }
+.sas-journal .home-identity--atlas .regional-map-ink-orbits { opacity: .8; }
+.sas-journal .home-identity--atlas .regional-map-label-focus { font-size: 32px; }
+
+@media (max-width: 700px) {
+  .sas-journal .home-identity--atlas .home-identity-inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+    padding: 14px 5px 6px;
+  }
+  .sas-journal .home-identity--atlas .home-identity-inner::before {
+    inset-block: 14% 0;
+    inset-inline: 0;
+    background-size: 27px 27px;
+  }
+  .sas-journal .home-identity--atlas #home-identity-heading {
+    font-size: clamp(28px, 8.2vw, 44px);
+    line-height: 1.36;
+  }
+  .sas-journal .home-identity--atlas .home-identity-edition-tag {
+    font-size: 13px;
+    margin-block-start: 8px;
+    padding-block-start: 8px;
+  }
+  .sas-journal .home-identity--atlas .regional-identity-map {
+    width: min(100%, 248px);
+    margin-block-start: -4px;
+  }
+}
+@media print {
+  .sas-journal .home-identity--atlas .home-identity-inner::before { display: none; }
+}

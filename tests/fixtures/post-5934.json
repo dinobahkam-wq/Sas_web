@@ -1,0 +1,52 @@
+{
+  "id": 5934,
+  "date": "2026-12-27T18:12:20",
+  "date_gmt": "2026-12-27T18:12:20",
+  "modified_gmt": "2026-12-27T18:37:26",
+  "slug": "%d9%88%d8%b1%d9%82%d8%a9-%d8%aa%d9%82%d8%af%d9%8a%d8%b1-%d9%85%d9%88%d9%82%d9%81-%d8%aa%d8%a8%d8%ad%d8%ab-%d8%a7%d9%86%d8%b9%d9%83%d8%a7%d8%b3%d8%a7%d8%aa-%d8%a7%d9%84%d8%aa%d9%81%d9%88%d9%8a%d8%b6",
+  "status": "publish",
+  "type": "post",
+  "link": "https://www.sas-media.net/post/5934",
+  "title": {
+    "rendered": "ورقة تقدير موقف تبحث انعكاسات التفويض البرلماني المصري لدعم السعودية على الحرب في اليمن"
+  },
+  "content": {
+    "rendered": "<p class=\"wp-block-paragraph\">أصدرت منظمة سائس للتنمية الدبلوماسية وحقوق الإنسان، بالتعاون مع المركز اليمني المستقل للدراسات الاستراتيجية، ورقة تقدير موقف بعنوان «التفويض البرلماني المصري لدعم أمن السعودية: قراءة في الدوافع والسيناريوهات المحتملة على مسار الحرب في اليمن»، للباحث عبد الرحمن علي باضاوي.</p>\n<p class=\"wp-block-paragraph\"><strong><a href=\"https://www.sas-media.net/wp-content/uploads/2026/12/SAS-SAIS-Egypt-Saudi-Yemen-2026-12-27.pdf\">تنزيل الدراسة كاملة (PDF) — 12 صفحة</a></strong></p>",
+    "protected": false
+  },
+  "excerpt": {
+    "rendered": "",
+    "protected": false
+  },
+  "author": 8,
+  "categories": [
+    14,
+    10
+  ],
+  "tags": [],
+  "featured_media": 5933,
+  "sticky": false,
+  "format": "standard",
+  "jetpack_featured_media_url": "https://www.sas-media.net/wp-content/uploads/2026/12/SAS-SAIS-Egypt-Saudi-Yemen-Cover.jpg",
+  "_embedded": {
+    "author": [
+      {
+        "id": 8,
+        "name": "محمد باحكم"
+      }
+    ],
+    "wp:featuredmedia": [
+      {
+        "id": 5933,
+        "alt_text": "غلاف ورقة تقدير موقف: التفويض البرلماني المصري لدعم أمن السعودية، بخريطة مصر والسعودية واليمن",
+        "mime_type": "image/jpeg",
+        "media_details": {
+          "width": 786,
+          "height": 1111,
+          "sizes": {}
+        },
+        "source_url": "https://www.sas-media.net/wp-content/uploads/2026/12/SAS-SAIS-Egypt-Saudi-Yemen-Cover.jpg"
+      }
+    ]
+  }
+}
