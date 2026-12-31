@@ -1,14 +1,14 @@
 # SAS Web — منصة ساس للإعلام والدراسات
 
-واجهة أمامية مستقلة، عربية RTL، مع WordPress على sas-media.net مصدرًا وحيدًا للمحتوى. الفرع الحالي تجريبي وليس إطلاقًا عامًا.
+**للمختص التقني — [دليل تسليم الواجهة المعتمدة وتشغيلها وربطها بووردبريس](docs/TECHNICAL_HANDOVER_AR.md)**
 
-**ابدأ من [وثيقة التسليم والاستئناف الشاملة — 30 ديسمبر 2026](docs/SAS_WEB_HANDOFF_2026-12-30.md).** آخر نقطة برمجية مختبرة: `92c29c1` (Editorial Section Cards V2.1) على `experiment/sas-section-identity-v1`. لا دمج أو نشر تلقائي. التصوير الفوتوغرافي المعزول وعرض Desktop Only/Compact Desktop والخلفية المتحركة مقترحات غير منفذة.
+فرع التسليم هو `main`. الواجهة عربية وتقرأ محتوى ساس من WordPress. توثق أدلة المراحل السابقة تاريخ التطوير.
 
 ## تشغيل محلي لأول مرة (Windows PowerShell)
 المتطلبات: Node.js 24 LTS (أو >=22.12)، Git، وإمكان الوصول إلى REST العام.
 
 ```powershell
-git clone --branch experiment/sas-section-identity-v1 https://github.com/dinobahkam-wq/Sas_web.git SAS-WEB
+git clone --branch main https://github.com/dinobahkam-wq/Sas_web.git SAS-WEB
 Set-Location SAS-WEB
 npm.cmd ci
 if (!(Test-Path .env.local)) { Copy-Item .env.example .env.local }
@@ -23,15 +23,15 @@ npm.cmd run dev -- --webpack --port 3001
 ```powershell
 git status -sb
 git fetch origin --prune
-git switch experiment/sas-section-identity-v1
-git pull --ff-only origin experiment/sas-section-identity-v1
+git switch main
+git pull --ff-only origin main
 git status -sb
 git log -1 --oneline
 npm.cmd run check
 npm.cmd run dev -- --webpack --port 3001
 ```
 
-توقف عند أي خطأ أو تعارض أو تغييرات غير محفوظة؛ لا تستعمل reset --hard. تأكد من أن HEAD يطابق origin/experiment/sas-section-identity-v1. أعد تثبيت الاعتماديات بـ npm.cmd ci إذا تغير package-lock.json أو واجهت مشكلة تثبيت. يمكن حذف .next بعد إيقاف الخادم إذا تعذر تحديث المعاينة. لا تحذف .env.local أو ملفات الخطوط. تحفظ .gitattributes بايتات الخطوط وإشعاراتها الأصلية؛ إن فشل اختبار البصمات على Windows بعد تحديث نسخة قديمة، راجع [تصحيح قابلية المطابقة](docs/SAS_WEB_HANDOFF_2026-12-30.md#13-تصحيح-قابلية-المطابقة-على-windows--30-ديسمبر-2026) قبل التشغيل.
+توقف عند أي خطأ أو تعارض أو تغييرات غير محفوظة؛ لا تستعمل reset --hard. تأكد من أن HEAD يطابق origin/main. أعد تثبيت الاعتماديات بـ npm.cmd ci إذا تغير package-lock.json أو واجهت مشكلة تثبيت. يمكن حذف .next بعد إيقاف الخادم إذا تعذر تحديث المعاينة. لا تحذف .env.local أو ملفات الخطوط. تحفظ .gitattributes بايتات الخطوط وإشعاراتها الأصلية؛ إن فشل اختبار البصمات على Windows بعد تحديث نسخة قديمة، راجع [تصحيح قابلية المطابقة](docs/SAS_WEB_HANDOFF_2026-12-30.md#13-تصحيح-قابلية-المطابقة-على-windows--30-ديسمبر-2026) قبل التشغيل.
 
 Android: المشروع على هاتف المالك سبق تشغيله داخل Debian/Termux. من جلسة Debian ومجلد Git الصحيح شغّل git pull --ff-only ثم npm run dev -- --webpack --port 3001. لا تفترض وجود مجلد المشروع في Termux الأصلي.
 
