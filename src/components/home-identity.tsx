@@ -26,10 +26,7 @@ export function HomeIdentity(){
       <div className="home-identity-copy">
         {!atlas && <p className="home-identity-name">ساس للإعلام والدراسات</p>}
         <SloganReveal first={first} second={second}/>
-        {atlas && <>
-          <p className="home-identity-name">ساس للإعلام والدراسات</p>
-          <p className="home-identity-subtitle">رؤية تحليلية معمقة</p>
-        </>}
+        {atlas && <p className="home-identity-edition-tag">قراءةٌ مستقلّة لليمن والإقليم</p>}
       </div>
       <div className="home-identity-graphic"><RegionalIdentityMap/></div>
     </div>

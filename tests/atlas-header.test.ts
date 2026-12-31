@@ -17,7 +17,7 @@ test('atlas uses the existing map, shaped slogan and scoped responsive CSS', () 
   assert.match(header, /atlasHeaderEnabled\(\)/);
   assert.match(header, /<RegionalIdentityMap\/>/);
   assert.match(header, /<SloganReveal first=\{first\} second=\{second\}\/>/);
-  assert.match(header, /رؤية تحليلية معمقة/);
+  assert.doesNotMatch(header, /رؤية تحليلية معمقة/);
   assert.match(css, /@media \(max-width: 700px\)/);
   assert.match(css, /@media print/);
   assert.doesNotMatch(css, /animation:|infinite|backdrop-filter|url\(/);

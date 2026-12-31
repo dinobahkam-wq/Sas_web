@@ -5,6 +5,16 @@ import { formatDate, westernDigits } from '@/lib/format';
 import type { planHomePortal, PortalKey } from '@/lib/home-portal';
 import type { Article } from '@/lib/wordpress/normalize';
 import { EditorialImage } from './editorial-image';
+import { EditorialIcon, type EditorialIconName } from './editorial-icon';
+
+const sectionIcons: Record<PortalKey, EditorialIconName> = {
+  'study-report': 'research',
+  'political-analysis': 'politics',
+  'economic-reading': 'economy',
+  opinion: 'opinion',
+  'international-press': 'globe',
+  news: 'news',
+};
 
 type PortalPlan = ReturnType<typeof planHomePortal>;
 type Placement = 'feature' | 'selected' | 'report' | 'analysis' | 'opinion' | 'brief';
@@ -39,8 +49,8 @@ function JournalArticle({ article, product, placement }: { article: Article; pro
   );
 }
 
-function JournalHeading({id, title}: {id: string; title: string}) {
-  return <header className="journal-heading" data-sas-reveal="heading"><h2 id={id}>{title}</h2></header>;
+function JournalHeading({id, title, icon}: {id: string; title: string; icon?: EditorialIconName}) {
+  return <header className="journal-heading" data-sas-reveal="heading"><h2 id={id}>{icon && <EditorialIcon name={icon}/>}<span>{title}</span></h2></header>;
 }
 
 function JournalSection({section}: {section: PortalPlan['sections'][number]}) {
@@ -48,7 +58,7 @@ function JournalSection({section}: {section: PortalPlan['sections'][number]}) {
   const {key, spec, id, items} = section;
   return (
     <section className={`journal-section journal-section--${key}`} aria-labelledby={id}>
-      <JournalHeading id={id} title={spec.title}/>
+      <JournalHeading id={id} title={spec.title} icon={sectionIcons[key]}/>
       <div className="journal-list" data-item-count={items.length}>
         {items.map((article, index) => <JournalArticle key={article.id} article={article} product={key}
           placement={key === 'study-report' && index === 0 ? 'report' : key === 'political-analysis' && index === 0 ? 'analysis' : key === 'opinion' ? 'opinion' : 'brief'}/>)}
@@ -67,7 +77,7 @@ export function JournalDesk({plan}: {plan: PortalPlan}) {
   const reporting = (['economic-reading', 'international-press'] as const).filter(has);
   return <div className="journal-desk">
     {lead && <section className="journal-front" aria-labelledby="home-spotlight">
-      <JournalHeading id="home-spotlight" title="مختارات ساس"/>
+      <h2 id="home-spotlight" className="sr-only">مختارات ساس</h2>
       <div className={`journal-front-grid${support.length ? ' with-support' : ''}`}>
         <JournalArticle article={lead.article} product={lead.key} placement="feature"/>
         {support.length > 0 && <div className="journal-selection">

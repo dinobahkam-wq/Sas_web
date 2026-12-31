@@ -43,17 +43,31 @@ export function useSasMotion(pathname: string) {
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
         const element = entry.target as HTMLElement;
-        if (!entry.isIntersecting || entry.intersectionRatio < policy.revealThreshold) continue;
-        observer.unobserve(element);
-        observed.delete(element);
+        const isHeading = element.dataset.sasReveal === 'heading';
+        if (!entry.isIntersecting) {
+          if (isHeading) {
+            seen.delete(element);
+            finish(element);
+          }
+          continue;
+        }
+        if (entry.intersectionRatio < policy.revealThreshold) continue;
+        if (isHeading && seen.has(element)) continue;
+        if (!isHeading) {
+          observer.unobserve(element);
+          observed.delete(element);
+        }
         seen.add(element);
         if (!allowed() || element.closest(noReveal) || element.contains(document.activeElement)) continue;
-        animate(element, [
+        animate(element, isHeading ? [
+          { opacity: 0, transform: 'translateY(18px)', clipPath: 'inset(-0.1em 0 100% 0)' },
+          { opacity: 1, transform: 'translateY(0)', clipPath: 'inset(-0.25em 0 -0.25em 0)' },
+        ] : [
           { opacity: policy.revealOpacity, transform: `translateY(${policy.revealOffset}px)` },
           { opacity: 1, transform: 'translateY(0)' },
-        ], policy.revealDuration, 'sas-scroll-reveal');
+        ], isHeading ? 1200 : policy.revealDuration, 'sas-scroll-reveal');
       }
-    }, { threshold: policy.revealThreshold, rootMargin: '0px 0px -2% 0px' });
+    }, { threshold: [0, policy.revealThreshold], rootMargin: '0px 0px -2% 0px' });
 
     function scan() {
       frame = 0;
@@ -85,6 +99,10 @@ export function useSasMotion(pathname: string) {
         // Horizontal spotlight items can still reveal when deliberately scrolled into view.
         if (rect.top < window.innerHeight && rect.bottom > 0 && rect.left < window.innerWidth && rect.right > 0) {
           seen.add(element);
+          if (element.dataset.sasReveal === 'heading') {
+            observed.add(element);
+            observer.observe(element);
+          }
           continue;
         }
         observed.add(element);

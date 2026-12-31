@@ -1726,6 +1726,31 @@ input:focus-visible {
   }
   [data-reveal="active"] .regional-slogan-second::before { animation-delay: .40s; }
   [data-reveal="active"] .regional-slogan-second > span { animation-delay: .98s; }
+
+  /* Atlas V1 editorial slogan reveal: calm baseline rise without hollow stroke flicker. */
+  .home-identity--atlas [data-reveal="active"] .regional-slogan-segment::before {
+    content: none;
+    display: none;
+    animation: none;
+  }
+  .home-identity--atlas [data-reveal="active"] .regional-slogan-segment > span {
+    clip-path: inset(0 0 100% 0);
+    animation: atlasSloganRise .62s cubic-bezier(.22, 1, .36, 1) .04s both;
+  }
+  .home-identity--atlas [data-reveal="active"] .regional-slogan-second > span {
+    animation-delay: .2s;
+  }
+  .home-identity--atlas:has([data-reveal="active"]) .home-identity-edition-tag {
+    animation: atlasTagFade .55s cubic-bezier(.22, 1, .36, 1) .36s both;
+  }
+}
+@keyframes atlasSloganRise {
+  0% { opacity: 0; transform: translateY(12px); clip-path: inset(-0.1em 0 100% 0); }
+  100% { opacity: 1; transform: translateY(0); clip-path: inset(-0.25em 0 -0.25em 0); }
+}
+@keyframes atlasTagFade {
+  0% { opacity: 0; transform: translateY(6px); }
+  100% { opacity: 1; transform: translateY(0); }
 }
 @keyframes regionalSloganTrace {
   0% { clip-path: inset(-.18em 0 -.18em 100%); }
@@ -1737,7 +1762,8 @@ input:focus-visible {
 }
 @media print {
   [data-reveal="active"] .regional-slogan-segment::before { display: none; }
-  [data-reveal="active"] .regional-slogan-segment > span { clip-path: none; animation: none; }
+  [data-reveal="active"] .regional-slogan-segment > span { clip-path: none; animation: none; opacity: 1; transform: none; }
+  .home-identity--atlas .home-identity-edition-tag { animation: none; opacity: 1; transform: none; }
 }
 
 .portal-content { padding-block-start: 20px; }
