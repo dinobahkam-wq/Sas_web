@@ -35,6 +35,19 @@ npm.cmd run dev -- --webpack --port 3001
 
 Android: المشروع على هاتف المالك سبق تشغيله داخل Debian/Termux. من جلسة Debian ومجلد Git الصحيح شغّل git pull --ff-only ثم npm run dev -- --webpack --port 3001. لا تفترض وجود مجلد المشروع في Termux الأصلي.
 
+## تشغيل حاوية Docker
+
+من جذر المستودع، ابنِ صورة الإنتاج وشغّل معاينة محلية على [localhost:3000](http://localhost:3000). الفهرسة معطلة افتراضيًا.
+
+```bash
+docker build -t sas-web .
+docker run --rm --name sas-web -p 127.0.0.1:3000:3000 sas-web
+```
+
+عند بناء صورة لبيئة الاختبار أو للنشر، مرّر عنوان الواجهة الفعلي عبر `--build-arg SITE_URL=https://your-domain.example`. بعد اعتماد الإطلاق، أضف `--build-arg SITE_INDEXABLE=true`. تُحفظ هذه القيم في الصورة ويستخدمها الخادم عند التشغيل. إذا تغيّر العنوان أو إعداد الفهرسة فأعد بناء الصورة، لأن Next.js يثبّت بعض هذه الإعدادات أثناء البناء.
+
+تحتاج مرحلتا البناء والتشغيل إلى الوصول إلى REST العام. إذا استخدمت بيئة WordPress أخرى، مرّر `WP_API_BASE` و`WP_PUBLIC_ORIGIN` كوسيطَي بناء. لتوجيه الطلبات عبر وكيل عكسي، راجع [دليل التسليم التقني](docs/TECHNICAL_HANDOVER_AR.md).
+
 ## الاختبارات
 - `npm run check`: TypeScript + اختبارات محلية.
 - `npm run test:live`: REST العام؛ يعتمد على الشبكة واستمرار المواد المستخدمة.
