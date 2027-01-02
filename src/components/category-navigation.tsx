@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { NavigationLink as Link } from '@/components/navigation-link';
 import { westernDigits } from '@/lib/format';
 import { categoryPath } from '@/lib/content-pages';
 import type { WpCategory } from '@/lib/wordpress/schema';

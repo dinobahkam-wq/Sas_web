@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { NavigationLink as Link } from '@/components/navigation-link';
 import { categoryLabelFor, editorialProducts, summaryForCard } from '@/lib/editorial-products';
 import { opinionByline } from '@/lib/editorial-byline';
 import { formatDate, westernDigits } from '@/lib/format';

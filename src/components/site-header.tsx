@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import Link from 'next/link';
+import { NavigationLink as Link } from '@/components/navigation-link';
 import { usePathname } from 'next/navigation';
 import { EditorialIcon, type EditorialIconName } from './editorial-icon';
 import { sasFacebookUrl } from '@/lib/editorial-identity';

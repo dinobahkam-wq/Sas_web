@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { NavigationLink as Link } from '@/components/navigation-link';
 import { ArticleCard } from './article-card';
 import { EditorialIndex } from './editorial-index';
 import { editorialExperienceEnabled,indexMode } from '@/lib/editorial-experience';

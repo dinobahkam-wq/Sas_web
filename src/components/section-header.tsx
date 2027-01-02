@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { NavigationLink as Link } from '@/components/navigation-link';
 import { EditorialIcon, type EditorialIconName } from './editorial-icon';
 import { sectionArtwork, sectionArtworkSize, type SectionArtworkKey } from '@/lib/section-artwork';
 

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { NavigationLink as Link } from '@/components/navigation-link';
 import { isIndexable } from '@/lib/format';
 import { editorialExperienceEnabled } from '@/lib/editorial-experience';
 

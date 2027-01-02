@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { NavigationLink as Link } from '@/components/navigation-link';
 import { canonical } from '@/lib/format';
 import { PageHeading } from '@/components/page-heading';
 import { editorialProducts } from '@/lib/editorial-products';

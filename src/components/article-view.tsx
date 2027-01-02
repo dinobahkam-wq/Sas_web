@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { NavigationLink as Link } from '@/components/navigation-link';
 import type { Article } from '@/lib/wordpress/normalize';
 import { canonical,westernDigits,isIndexable } from '@/lib/format';
 import { withWesternHtmlDigits } from '@/lib/display-html';

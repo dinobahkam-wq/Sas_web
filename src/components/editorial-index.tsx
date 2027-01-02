@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { NavigationLink as Link } from '@/components/navigation-link';
 import type { Article } from '@/lib/wordpress/normalize';
 import { westernDigits } from '@/lib/format';
 import { categoryIdFor, categoryLabelFor, summaryForCard } from '@/lib/editorial-products';
